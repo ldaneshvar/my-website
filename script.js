@@ -155,6 +155,44 @@
   });
 
   /* ---------------------------------------------------------------
+     Modeling gallery masonry
+     CSS columns fill top to bottom, which buries the first photos
+     in column one. Instead, place each photo in the shortest column
+     so the order reads across the top. Breakpoints match styles.css.
+     --------------------------------------------------------------- */
+  const gallery = document.querySelector('.modeling__gallery');
+  if (gallery) {
+    const photos = [...gallery.querySelectorAll('.modeling__photo')];
+    const wide = window.matchMedia('(min-width: 1000px)');
+    const medium = window.matchMedia('(min-width: 700px)');
+    let columnCount = 0;
+
+    const layoutGallery = () => {
+      const count = wide.matches ? 3 : medium.matches ? 2 : 1;
+      if (count === columnCount) return;
+      columnCount = count;
+
+      const columns = Array.from({ length: count }, () => {
+        const col = document.createElement('div');
+        col.className = 'modeling__gallery-col';
+        return col;
+      });
+      const heights = new Array(count).fill(0);
+      photos.forEach(img => {
+        const shortest = heights.indexOf(Math.min(...heights));
+        columns[shortest].appendChild(img);
+        heights[shortest] += img.getAttribute('height') / img.getAttribute('width') + 0.03;
+      });
+      gallery.replaceChildren(...columns);
+      gallery.classList.add('is-masonry');
+    };
+
+    layoutGallery();
+    wide.addEventListener('change', layoutGallery);
+    medium.addEventListener('change', layoutGallery);
+  }
+
+  /* ---------------------------------------------------------------
      Scroll-triggered reveals
      Elements with class="reveal" fade up when scrolled into view.
      Uses IntersectionObserver — no library, no scroll listener.

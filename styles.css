@@ -1418,8 +1418,18 @@ em { font-style: italic; }
   }
 }
 
-.modeling__gallery--lead {
-  margin-bottom: 0;
+/* script.js deals photos into these columns left to right so the
+   newest (first) photos stay along the top row. */
+.modeling__gallery.is-masonry {
+  columns: auto;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.modeling__gallery-col {
+  flex: 1 1 0;
+  min-width: 0;
 }
 
 .modeling__photo {
