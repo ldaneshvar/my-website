@@ -1418,6 +1418,10 @@ em { font-style: italic; }
   }
 }
 
+.modeling__gallery--lead {
+  margin-bottom: 0;
+}
+
 .modeling__photo {
   display: block;
   width: 100%;
