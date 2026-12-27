@@ -26,13 +26,15 @@ button{font:700 17px/1.2 Figtree,system-ui,sans-serif;color:inherit;border:0;bac
 button:focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radius:16px}
 [hidden]{display:none!important}
 #egg{display:block;width:100%;padding:0;border-radius:40px;-webkit-tap-highlight-color:transparent}
-#egg svg{display:block;width:100%;height:min(41vh,350px);overflow:visible}
+#egg svg{display:block;width:100%;height:min(37vh,340px);overflow:visible}
 #say{min-height:24px;font-weight:700}
 .big{width:100%;min-height:68px;padding:14px 20px;border-radius:22px;background:var(--red);color:#fff;font:400 25px/1.1 "Lilita One",Figtree,sans-serif;box-shadow:0 6px 0 #8f1509}
 .big:active{transform:translateY(5px);box-shadow:0 1px 0 #8f1509}
 .link{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px;padding:8px 14px}
-#offer{background:var(--white);border-radius:24px;padding:18px}
-#offer p{margin-bottom:12px}
+#extras,#cravings{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#extras{grid-template-columns:3fr 2fr}
+#extras button,#cravings button{background:var(--white);border-radius:16px;padding:10px 8px;font-size:16px}
+#cravings button{min-height:62px;font-size:18px}
 #dots{display:flex;justify-content:center;gap:9px;margin-bottom:6px}
 #dots i{width:27px;height:32px;border-radius:50% 50% 48% 48%/60% 60% 40% 40%;background:#eaa900}
 #dots i.on{background:radial-gradient(circle at 50% 60%,#ff9d00 0 32%,var(--white) 35%)}
@@ -44,6 +46,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radi
 @keyframes jig{25%{transform:rotate(-7deg) scale(1.05,.94)}60%{transform:rotate(6deg) scale(.96,1.06)}}
 .bit{position:fixed;left:50%;top:32%;width:12px;height:17px;pointer-events:none;border-radius:3px;animation:fly 1.3s cubic-bezier(.15,.7,.5,1) forwards}
 @keyframes fly{to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
+@media(max-height:720px){#egg svg{height:31vh}main{gap:8px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}.bit{display:none}}
 </style>
 </head>
@@ -72,37 +75,43 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radi
   </button>
   <p id="say" aria-live="polite"></p>
   <div><h1 id="rule"></h1><p id="why"></p></div>
-  <div id="todo">
+  <div id="acts">
+    <div id="cravings" hidden></div>
     <button id="did" class="big" type="button">Did it!</button>
     <button id="pick" class="link" type="button"></button>
+    <button id="undo" class="link" type="button">Oops, undo</button>
+    <button id="back" class="link" type="button">Back</button>
   </div>
-  <div id="offer" hidden>
-    <p id="offerText"></p>
-    <button id="yes" class="big" type="button">Sure, one more</button>
-    <button id="later" class="link" type="button">Not yet</button>
-  </div>
-  <div><div id="dots" role="img"></div><p id="count"></p><button id="undo" class="link" type="button" hidden>Oops, undo</button></div>
+  <div id="extras"><button id="crave" type="button">I'm craving something</button><button id="gym" type="button">Gym today</button></div>
+  <div id="score"><div id="dots" role="img"></div><p id="count"></p></div>
 </main>
 <script>
 {
 const $ = id => document.getElementById(id);
 const NEED = 7, KEY = 'good-egg';
 
-// One rule shows at a time. The next is offered after 7 done days.
-const RULES = [
-  {rule:'Real food before chips', why:'Chips are still allowed. They just go second.', ask:'What should I eat?', pal:'chips',
-   ideas:['Two boiled eggs and a banana','Greek yogurt with berries','Eggs on toast','Cottage cheese and fruit','Oatmeal made with milk','Turkey and cheese in a wrap','Peanut butter banana toast']},
-  {rule:'Water before coffee', why:'One glass, right after you wake up.', ask:'Make it easier', pal:'glass',
-   ideas:['Leave a full glass by the bed tonight','Add ice and lemon','Drink it while the coffee brews','Fill your gym bottle and start there']},
-  {rule:'Walk for 10 minutes', why:'After any meal. Slow counts.', ask:'Make it easier', pal:'shoe',
-   ideas:['Walk for three songs','Call someone and wander','Five minutes out, five minutes back','Park a little farther away']},
-  {rule:'One veggie at dinner', why:'Any veggie. Frozen counts.', ask:'Which veggie?', pal:'broccoli',
-   ideas:['Microwave a bag of broccoli','Baby carrots, straight from the bag','Cucumber with salt and lemon','A handful of spinach in anything','Frozen green beans with garlic']}
-];
+// Only the meal for the current time of day shows. Any one tap makes it a good day.
+const THINGS = {
+  breakfast:{rule:'Real food before chips', why:'Chips are still allowed. They just go second.', ask:'What should I eat?', pal:'chips', done:'Breakfast done!', next:'Nothing else to do until lunch.',
+    ideas:['Two boiled eggs and a banana','Greek yogurt with berries','Eggs on toast','Cottage cheese and fruit','Oatmeal made with milk','Turkey and cheese in a wrap','Peanut butter banana toast']},
+  lunch:{rule:'Eat a real lunch', why:'Something with protein. Takeout counts.', ask:'What should I eat?', pal:'glass', done:'Lunch done!', next:'Nothing else to do until dinner.',
+    ideas:['Chicken and rice bowl','Turkey sandwich and an apple','Burrito bowl with extra chicken','Tuna on toast with cucumber','Leftovers from last night','Rotisserie chicken and a bagged salad']},
+  dinner:{rule:'Protein and a veggie', why:'Any protein. Any veggie. Frozen counts.', ask:'What should I eat?', pal:'broccoli', done:'Dinner done!', next:'That is everything. Go relax.',
+    ideas:['Chicken, rice and frozen broccoli','Salmon and green beans','Tacos with peppers and onions','Eggs with spinach and toast','Burger with a side salad','Pasta with ground turkey and spinach']},
+  gym:{rule:'Eat, then lift', why:'A small snack before. A real meal after.', ask:'Snack ideas', pal:'weight', done:'Gym done!', next:'Now go eat a real meal.',
+    ideas:['Before: a banana','Before: toast with honey','Before: a granola bar','After: chicken and rice','After: Greek yogurt and fruit','After: eggs and toast']}
+};
+// Each craving gives one thing to eat first. The craving itself is never banned.
+const CRAVE = {
+  Salty:{why:'Eat this first. Still want chips after? Have a bowl, not the bag.', ideas:['Cheese and crackers','Popcorn','Salted nuts, one handful','Pickles and turkey slices']},
+  Sweet:{why:'Eat this first. Still want dessert after? Have some.', ideas:['Greek yogurt with honey','Apple and peanut butter','Frozen grapes','Banana and a square of chocolate']},
+  'Fast food':{why:'Go for it. Just make this the order.', ideas:['Burger and a water','Grilled chicken sandwich','Burrito bowl','Two tacos, skip the soda']},
+  'I skipped a meal':{why:'No big deal. You are probably just hungry, so eat now.', ideas:['Turkey and cheese wrap','Two eggs on toast','Yogurt, fruit and nuts','Leftovers, right now']}
+};
 const PALS = {
+  weight:'<g fill="#3a1c0b"><rect x="254" y="226" width="17" height="52" rx="6"/><rect x="334" y="226" width="17" height="52" rx="6"/></g><g fill="#d92c1a"><rect x="268" y="217" width="17" height="66" rx="6"/><rect x="320" y="217" width="17" height="66" rx="6"/></g><rect x="285" y="244" width="35" height="13" fill="#fffdf6"/>',
   chips:'<path d="M266 190l72-8 9 88-72 9Z" fill="#d92c1a"/><path d="M322 184l16-2 9 88-16 2Z" fill="#a81b0c"/><path d="M265 190l73-8 1 10-73 8ZM274 270l73-8 1 9-73 8Z" fill="#fffdf6"/><path d="M284 212l40 0-17 31Z" fill="#ffc91f"/><g fill="#3a1c0b"><circle cx="300" cy="219" r="3"/><circle cx="312" cy="219" r="3"/></g>',
   glass:'<path d="M278 186h62l-8 92h-46Z" fill="#fffdf6"/><path d="M282 207h54l-6 66h-42Z" fill="#36a9e1"/><path d="M318 207h18l-6 66h-14Z" fill="#1c86bd"/><path d="M311 218l9-50 14-7" fill="none" stroke="#d92c1a" stroke-width="6"/>',
-  shoe:'<path d="M250 224c18 8 28 0 34-10l42 28c17 5 25 11 23 26H250Z" fill="#d92c1a"/><path d="M246 262h105v7q0 9-9 9h-87q-9 0-9-9Z" fill="#fffdf6"/><path d="M287 230l12-9M299 238l12-9M311 246l12-9" stroke="#fffdf6" stroke-width="5" stroke-linecap="round"/>',
   broccoli:'<path d="M297 226h26l4 51h-32Z" fill="#9ccc4a"/><g fill="#3f8f2f"><circle cx="286" cy="216" r="21"/><circle cx="334" cy="216" r="21"/><circle cx="310" cy="198" r="26"/><circle cx="310" cy="222" r="19"/></g><g fill="#5fb145"><circle cx="302" cy="191" r="10"/><circle cx="281" cy="210" r="7"/></g>'
 };
 const WEAR = [
@@ -114,39 +123,50 @@ const WEAR = [
   ['chef hat','<path d="M130 62c-32-8-24-48 8-42 12-26 68-26 80 0 32-6 40 34 8 42l-4 40h-88Z" fill="#fff" stroke="#dfcfa9" stroke-width="4"/><path d="M133 86q45-9 90 0" stroke="#dfcfa9" stroke-width="5" fill="none"/>'],
   ['crown','<path d="M122 101l-9-63 34 26 31-42 31 42 34-26-9 63q-56-15-112 0Z" fill="#d92c1a"/><g fill="#fffdf6"><circle cx="113" cy="37" r="7"/><circle cx="178" cy="21" r="8"/><circle cx="243" cy="37" r="7"/><circle cx="178" cy="78" r="8"/></g>']
 ];
-const SLEEPY = ['Zzz. Wake me when you did it.','Five more minutes.','Is it breakfast yet?'];
-const HAPPY = ['Look at us.','Hehehe, that tickles.','That is all for today. Really.','Go have a good day.'];
+const SLEEPY = ['Zzz. Wake me when you did it.','Five more minutes.','Is it food time yet?'];
+const HAPPY = ['Look at us.','Hehehe, that tickles.','That is all for now. Really.','Go have a good day.'];
 
-let s = {days:[], rule:0, snooze:''}, saved = true, idea = -1, line = 0, seen;
+let s = {days:[]}, saved = true, idea = -1, line = 0, seen;
+let view = 'home', craving = '', tip = '';   // view: home, gym, crave, or snackDone
 try {
   const x = JSON.parse(localStorage.getItem(KEY));
-  if (x && Array.isArray(x.days) && RULES[x.rule]) s = x;
+  if (x && Array.isArray(x.days)) s = x;
 } catch { saved = false; }
+s.days.forEach(d => { if (!Array.isArray(d.m)) d.m = ['breakfast']; });   // days saved by the first version
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { saved = false; } };
-const today = () => { const d = new Date(); return [d.getFullYear(), d.getMonth()+1, d.getDate()].map(n => String(n).padStart(2,'0')).join('-'); };
+// The day turns over at 4am, so a late dinner still counts for the same day.
+const today = () => { const d = new Date(); d.setHours(d.getHours() - 4); return [d.getFullYear(), d.getMonth()+1, d.getDate()].map(n => String(n).padStart(2,'0')).join('-'); };
+const meal = () => { const h = new Date().getHours(); return h < 4 || h >= 16 ? 'dinner' : h < 11 ? 'breakfast' : 'lunch'; };
+const stamp = () => today() + meal();
 const entry = () => s.days.find(d => d.d === today());
+const has = k => !!entry()?.m.includes(k);
+const current = () => view === 'gym' ? 'gym' : view === 'home' ? meal() : 'snack';
 
 function draw() {
-  seen = today();
-  const e = entry(), done = !!e, r = RULES[s.rule];
-  const n = s.days.filter(d => d.r === s.rule).length, fresh = done && e.r !== s.rule;
-  const offer = done && !fresh && n >= NEED && !!RULES[s.rule+1] && s.snooze !== seen;
-  const outfit = WEAR[(s.days.length - 1 + WEAR.length) % WEAR.length];
-  $('art').setAttribute('class', done ? 'awake' : 'sleep');
+  seen = stamp();
+  const key = current(), t = THINGS[key], done = view === 'snackDone' || (view !== 'crave' && has(key));
+  const asking = view === 'crave' && !craving, home = view === 'home';
+  const taps = s.days.reduce((n, d) => n + d.m.length, 0), n = s.days.length;
+  const outfit = WEAR[(taps + WEAR.length - 1) % WEAR.length];
+  $('art').setAttribute('class', done || view === 'crave' ? 'awake' : 'sleep');
   $('wear').innerHTML = done ? outfit[1] : '';
-  $('pal').innerHTML = PALS[(done ? RULES[e.r] : r).pal];
-  $('say').textContent = done ? `You unlocked: ${outfit[0]}` : SLEEPY[0];
-  $('rule').textContent = done ? 'Done for today!' : r.rule;
-  $('why').textContent = fresh ? `Tomorrow: ${r.rule.toLowerCase()}.` : done ? 'Nothing else to do. New outfit tomorrow.' : r.why;
-  $('todo').hidden = done;
-  $('pick').textContent = r.ask;
-  $('offer').hidden = !offer;
-  if (offer) $('offerText').textContent = `${n} days of "${r.rule.toLowerCase()}". That one is yours now. Ready for another small one?`;
-  const k = Math.min(n, NEED);
+  $('pal').innerHTML = PALS[t ? t.pal : 'chips'];
+  $('say').textContent = done ? `Wearing: ${outfit[0]}` : asking ? 'I got you.' : view === 'crave' ? 'Try this first:' : SLEEPY[0];
+  $('rule').textContent = done ? (t ? t.done : 'Craving handled!') : asking ? 'What are you craving?' : view === 'crave' ? tip : t.rule;
+  $('why').textContent = done ? (t ? t.next : 'Nice one. Carry on.') : asking ? 'Pick the closest one.' : view === 'crave' ? CRAVE[craving].why : tip ? tip + '.' : t.why;
+  $('cravings').hidden = !asking;
+  $('did').hidden = done || asking;
+  $('did').textContent = view === 'gym' ? 'I went!' : 'Did it!';
+  $('pick').hidden = done || asking;
+  $('pick').textContent = tip ? 'Something else' : t ? t.ask : '';
+  $('undo').hidden = !done;
+  $('back').hidden = home;
+  $('extras').hidden = $('score').hidden = !home;
+  $('gym').textContent = has('gym') ? 'Gym done' : 'Gym today';
+  const k = n ? (n - 1) % NEED + 1 : 0;
   $('dots').innerHTML = Array.from({length:NEED}, (_, i) => `<i class="${i < k ? 'on' : ''}"></i>`).join('');
   $('dots').setAttribute('aria-label', `${k} of ${NEED} eggs collected`);
-  $('count').textContent = !saved ? 'This browser is not saving. Turn off private browsing.' : n ? `${n} good ${n === 1 ? 'day' : 'days'}. Missed days never take eggs away.` : 'Your first egg is waiting.';
-  $('undo').hidden = !done;
+  $('count').textContent = !saved ? 'This browser is not saving. Turn off private browsing.' : n ? `${n} good ${n === 1 ? 'day' : 'days'}. One tap makes a good day.` : 'One tap makes a good day.';
 }
 function party() {
   const colors = ['#d92c1a','#fffdf6','#ff9d00','#36a9e1','#3a1c0b'];
@@ -160,28 +180,39 @@ function party() {
 }
 function poke() { const a = $('art'); a.classList.remove('poke'); void a.getBoundingClientRect(); a.classList.add('poke'); }
 
+function go(v) { view = v; craving = tip = ''; idea = -1; draw(); }
+function suggest(list) {
+  let i; do i = Math.floor(Math.random()*list.length); while (i === idea);
+  idea = i; tip = list[i]; draw();
+}
+$('cravings').innerHTML = Object.keys(CRAVE).map(c => `<button type="button">${c}</button>`).join('');
+$('cravings').onclick = e => {
+  const b = e.target.closest('button');
+  if (b) { craving = b.textContent; suggest(CRAVE[craving].ideas); $('did').focus({preventScroll:true}); }
+};
 $('did').onclick = () => {
-  if (!entry()) { s.days.push({d:today(), r:s.rule}); save(); }
-  draw(); poke(); party();
+  if (stamp() !== seen && view === 'home') { go('home'); return; }   // the meal changed while the page was open
+  const key = current();
+  let e = entry();
+  if (!e) s.days.push(e = {d:today(), r:0, m:[]});
+  if (key === 'snack' || !e.m.includes(key)) e.m.push(key);
+  save();
+  go(key === 'snack' ? 'snackDone' : view);
+  poke(); party();
   navigator.storage?.persist?.().catch(() => {});
   $('egg').focus({preventScroll:true});
 };
 $('undo').onclick = () => {
-  const e = entry();
-  if (e) { s.rule = e.r; s.days = s.days.filter(d => d !== e); save(); }
-  draw();
+  const e = entry(), i = e ? e.m.lastIndexOf(current()) : -1;
+  if (i >= 0) { e.m.splice(i, 1); if (!e.m.length) s.days = s.days.filter(d => d !== e); save(); }
+  go(view === 'gym' ? 'gym' : 'home');
 };
-$('pick').onclick = () => {
-  const list = RULES[s.rule].ideas;
-  let i; do i = Math.floor(Math.random()*list.length); while (i === idea);
-  idea = i;
-  $('why').textContent = list[i] + '.';
-  $('pick').textContent = 'Something else';
-};
-$('yes').onclick = () => { s.rule++; save(); idea = -1; draw(); };
-$('later').onclick = () => { s.snooze = today(); save(); draw(); };
-$('egg').onclick = () => { const l = entry() ? HAPPY : SLEEPY; $('say').textContent = l[++line % l.length]; poke(); };
-const newDay = () => { if (!document.hidden && seen !== today()) { idea = -1; draw(); } };
+$('pick').onclick = () => suggest(view === 'crave' ? CRAVE[craving].ideas : THINGS[current()].ideas);
+$('crave').onclick = () => go('crave');
+$('gym').onclick = () => go('gym');
+$('back').onclick = () => view === 'crave' && craving ? go('crave') : go('home');
+$('egg').onclick = () => { const l = $('art').classList.contains('awake') ? HAPPY : SLEEPY; $('say').textContent = l[++line % l.length]; poke(); };
+const newDay = () => { if (!document.hidden && seen !== stamp()) go('home'); };
 document.addEventListener('visibilitychange', newDay);
 setInterval(newDay, 30000);
 draw();
