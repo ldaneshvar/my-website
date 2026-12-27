@@ -26,19 +26,20 @@ button{font:700 17px/1.2 Figtree,system-ui,sans-serif;color:inherit;border:0;bac
 button:focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radius:16px}
 [hidden]{display:none!important}
 #egg{display:block;width:100%;padding:0;border-radius:40px;-webkit-tap-highlight-color:transparent}
-#egg svg{display:block;width:100%;height:min(37vh,340px);overflow:visible}
-#say{min-height:24px;font-weight:700}
-.big{width:100%;min-height:68px;padding:14px 20px;border-radius:22px;background:var(--red);color:#fff;font:400 25px/1.1 "Lilita One",Figtree,sans-serif;box-shadow:0 6px 0 #8f1509}
+#egg svg{display:block;width:100%;height:min(36vh,330px);overflow:visible}
+#body{transform-origin:180px 270px;animation:breathe 3.4s ease-in-out infinite}
+.bare .smile,.worn .oh{display:none}
+.poke #body{animation:jig .5s}
+.big{width:100%;min-height:62px;padding:12px 20px;border-radius:22px;background:var(--red);color:#fff;font:400 23px/1.1 "Lilita One",Figtree,sans-serif;box-shadow:0 6px 0 #8f1509}
 .big:active{transform:translateY(5px);box-shadow:0 1px 0 #8f1509}
-.link{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px;padding:8px 14px}
-#cravings{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-#extras button{width:100%}
-#tabs{display:flex;gap:4px;background:#eaa900;border-radius:18px;padding:4px}
-#tabs button{flex:1 1 auto;padding:0 5px;border-radius:14px;font-size:15px}
-#tabs [aria-pressed=true]{background:var(--white)}
-#tabs .got::after{content:"";display:inline-block;width:6px;height:11px;margin:0 2px 1px 6px;border:solid var(--red);border-width:0 3px 3px 0;transform:rotate(42deg)}
-#extras button,#cravings button{background:var(--white);border-radius:16px;padding:10px 8px;font-size:16px}
-#cravings button{min-height:62px;font-size:18px}
+.link{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px;padding:8px 14px;margin-top:10px}
+#tiles,#needs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#tiles button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:104px;padding:8px;border-radius:20px;background:var(--white);font-size:19px}
+#tiles svg{height:36px;width:64px}
+#tiles small{font-size:14px;font-weight:500}
+#tiles [aria-pressed=true]{background:#eaa900}
+#needs button{background:var(--white);border-radius:18px;min-height:64px;padding:8px;font-size:18px}
+#needs button:last-child{grid-column:1/-1}
 #past{background:var(--white);border-radius:24px;padding:12px}
 #month{display:flex;justify-content:space-between;align-items:center;font-size:19px}
 #month button{width:48px;font-size:22px}
@@ -50,26 +51,18 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radi
 #cal .sel{box-shadow:inset 0 0 0 3px var(--red)}
 #detail{margin:10px 0;min-height:52px}
 #totals{border-top:2px solid #f1e4c8;padding-top:10px;font-weight:700}
-#dots{display:flex;justify-content:center;gap:9px;margin-bottom:6px}
-#dots i{width:27px;height:32px;border-radius:50% 50% 48% 48%/60% 60% 40% 40%;background:#eaa900}
-#dots i.on{background:radial-gradient(circle at 50% 60%,#ff9d00 0 32%,var(--white) 35%)}
-.sleep .open,.awake .shut{display:none}
-#body{transform-origin:180px 270px}
-.sleep #body{animation:breathe 3.4s ease-in-out infinite}
-.poke #body{animation:jig .5s}
-@keyframes breathe{50%{transform:scale(1.025,.975)}}
+@keyframes breathe{50%{transform:scale(1.02,.98)}}
 @keyframes jig{25%{transform:rotate(-7deg) scale(1.05,.94)}60%{transform:rotate(6deg) scale(.96,1.06)}}
 .bit{position:fixed;left:50%;top:32%;width:12px;height:17px;pointer-events:none;border-radius:3px;animation:fly 1.3s cubic-bezier(.15,.7,.5,1) forwards}
 @keyframes fly{to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
-@media(max-height:720px){#egg svg{height:27vh}main{gap:6px}}
+@media(max-height:720px){#egg svg{height:29vh}main{gap:8px}#tiles button{min-height:88px}#tiles svg{height:28px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}.bit{display:none}}
 </style>
 </head>
 <body>
 <main>
-  <div id="tabs" role="group" aria-label="Choose a meal or the gym"></div>
   <button id="egg" type="button" aria-label="Poke the egg">
-    <svg id="art" class="sleep" viewBox="0 0 360 300" aria-hidden="true">
+    <svg id="art" class="bare" viewBox="0 0 360 300" aria-hidden="true">
       <ellipse cx="180" cy="277" rx="150" ry="14" fill="#e2a300"/>
       <g id="body">
         <path d="M61 118C80 55 126 73 163 43c42-34 94-14 105 25 9 32 58 39 68 86 11 53-29 69-49 95-26 33-62 13-99 24-44 13-91 9-108-27-13-28-54-35-51-73 2-24 24-34 32-55Z" fill="#fffdf6"/>
@@ -77,79 +70,55 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radi
         <circle cx="178" cy="153" r="78" fill="#ff9d00"/>
         <path d="M100 153a78 78 0 0 0 156 0c-14 34-42 50-78 50s-64-16-78-50Z" fill="#ee8000"/>
         <path d="M121 118c7-15 18-24 33-29" stroke="#ffdc8a" stroke-width="9" stroke-linecap="round" fill="none"/>
-        <g fill="none" stroke="#3a1c0b" stroke-width="6" stroke-linecap="round">
-          <g class="shut"><path d="M138 151q11 10 22 0M196 151q11 10 22 0"/><ellipse cx="178" cy="178" rx="7" ry="8" fill="#3a1c0b" stroke="none"/></g>
-          <g class="open"><path d="M154 171q24 32 48 0Z" fill="#8f1509" stroke-linejoin="round"/></g>
-        </g>
-        <g class="open"><circle cx="149" cy="148" r="10" fill="#3a1c0b"/><circle cx="207" cy="148" r="10" fill="#3a1c0b"/><circle cx="152" cy="144" r="3.5" fill="#fff"/><circle cx="210" cy="144" r="3.5" fill="#fff"/></g>
+        <circle cx="149" cy="148" r="10" fill="#3a1c0b"/><circle cx="207" cy="148" r="10" fill="#3a1c0b"/><circle cx="152" cy="144" r="3.5" fill="#fff"/><circle cx="210" cy="144" r="3.5" fill="#fff"/>
+        <path class="smile" d="M154 171q24 32 48 0Z" fill="#8f1509" stroke="#3a1c0b" stroke-width="6" stroke-linejoin="round"/>
+        <ellipse class="oh" cx="178" cy="180" rx="7" ry="8" fill="#3a1c0b"/>
         <circle cx="128" cy="173" r="10" fill="#ff6b3d"/><circle cx="228" cy="173" r="10" fill="#ff6b3d"/>
         <g id="wear"></g>
       </g>
-      <g class="shut" fill="#3a1c0b" font-family="Lilita One,sans-serif"><text x="262" y="66" font-size="32">z</text><text x="284" y="40" font-size="24">z</text></g>
-      <g id="pal"></g>
     </svg>
   </button>
-  <p id="say" aria-live="polite"></p>
-  <div><h1 id="rule"></h1><p id="why"></p></div>
+  <div><h1 id="title" aria-live="polite"></h1><p id="sub"></p></div>
+  <div id="tiles"></div>
+  <div id="needs" hidden></div>
   <div id="past" hidden>
     <div id="month"><button id="prev" type="button" aria-label="Previous month">&larr;</button><b id="mname" aria-live="polite"></b><button id="next" type="button" aria-label="Next month">&rarr;</button></div>
     <div id="cal"></div>
     <div id="detail" aria-live="polite"><b id="dname"></b><p id="dlist"></p></div>
     <p id="totals"></p>
   </div>
-  <div id="acts">
-    <div id="cravings" hidden></div>
-    <button id="did" class="big" type="button">Did it!</button>
-    <button id="pick" class="link" type="button"></button>
-    <button id="undo" class="link" type="button">Oops, undo</button>
-    <button id="back" class="link" type="button">Back</button>
+  <div>
+    <button id="main" class="big" type="button"></button>
+    <button id="link" class="link" type="button"></button>
   </div>
-  <div id="extras"><button id="crave" type="button">I'm craving something</button></div>
-  <div id="score"><div id="dots" role="img"></div><p id="count"></p><button id="days" class="link" type="button">See my days</button></div>
 </main>
 <script>
 {
 const $ = id => document.getElementById(id);
-const NEED = 7, KEY = 'good-egg';
+const KEY = 'good-egg';
 
-// Only the meal for the current time of day shows. Any one tap makes it a good day.
+// The whole idea: do a thing, tap it, the egg puts on one piece of clothing. Tap again to undo.
 const THINGS = {
-  breakfast:{rule:'Real food before chips', why:'Chips are still allowed. They just go second.', ask:'What should I eat?', pal:'chips', done:'Breakfast done!', next:'Nothing else to do until lunch.',
-    ideas:['Two boiled eggs and a banana','Greek yogurt with berries','Eggs on toast','Cottage cheese and fruit','Oatmeal made with milk','Turkey and cheese in a wrap','Peanut butter banana toast']},
-  lunch:{rule:'Eat a real lunch', why:'Something with protein. Takeout counts.', ask:'What should I eat?', pal:'glass', done:'Lunch done!', next:'Nothing else to do until dinner.',
-    ideas:['Chicken and rice bowl','Turkey sandwich and an apple','Burrito bowl with extra chicken','Tuna on toast with cucumber','Leftovers from last night','Rotisserie chicken and a bagged salad']},
-  dinner:{rule:'Protein and a veggie', why:'Any protein. Any veggie. Frozen counts.', ask:'What should I eat?', pal:'broccoli', done:'Dinner done!', next:'That is everything. Go relax.',
-    ideas:['Chicken, rice and frozen broccoli','Salmon and green beans','Tacos with peppers and onions','Eggs with spinach and toast','Burger with a side salad','Pasta with ground turkey and spinach']},
-  gym:{rule:'Eat, then lift', why:'A small snack before. A real meal after.', ask:'Snack ideas', pal:'weight', done:'Gym done!', next:'Now go eat a real meal.',
-    ideas:['Before: a banana','Before: toast with honey','Before: a granola bar','After: chicken and rice','After: Greek yogurt and fruit','After: eggs and toast']}
+  breakfast:{name:'Breakfast', how:'Real food before chips', says:'Shades on. I look so cool.', box:'116 110 124 82',
+    art:`<path d="M122 134h112v8q-2 26-27 26-21 0-24-24h-10q-3 24-24 24-25 0-27-26Z" fill="#3a1c0b"/><path d="M132 141l14 0-9 13ZM192 141l14 0-9 13Z" fill="#fff"/>`},
+  lunch:{name:'Lunch', how:'Get some protein', says:'A bow tie? Fancy.', box:'116 190 124 82',
+    art:`<path d="M178 232l-44-22v44ZM178 232l44-22v44Z" fill="#d92c1a" stroke="#d92c1a" stroke-width="6" stroke-linejoin="round"/><circle cx="178" cy="232" r="11" fill="#8f1509"/>`},
+  dinner:{name:'Dinner', how:'Protein and a veggie', says:'Howdy, partner.', box:'84 24 188 100',
+    art:`<path d="M130 88c4-50 22-62 48-50 26-12 44 0 48 50Z" fill="#a4561f"/><path d="M129 76h98l3 15H126Z" fill="#d92c1a"/><path d="M88 80c30 20 150 20 180 0 0 28-40 38-90 38s-90-10-90-38Z" fill="#7d3c12"/>`},
+  gym:{name:'Gym', how:'Eat a little first', says:'I grew this at the gym.', box:'116 130 124 82',
+    art:`<path d="M178 166c-12-10-30-6-36 6-5 8-14 8-19 3 4 20 40 23 55 6 15 17 51 14 55-6-5 5-14 5-19-3-6-12-24-16-36-6Z" fill="#3a1c0b"/>`}
 };
-// Each craving gives one thing to eat first. The craving itself is never banned.
-const CRAVE = {
-  Salty:{why:'Eat this first. Still want chips after? Have a bowl, not the bag.', ideas:['Cheese and crackers','Popcorn','Salted nuts, one handful','Pickles and turkey slices']},
-  Sweet:{why:'Eat this first. Still want dessert after? Have some.', ideas:['Greek yogurt with honey','Apple and peanut butter','Frozen grapes','Banana and a square of chocolate']},
+const NEEDS = {
+  'A meal idea':{why:'Easy, and it counts.', ideas:['Two boiled eggs and a banana','Eggs on toast','Greek yogurt with berries','Chicken and rice bowl','Turkey sandwich and an apple','Burrito bowl with extra chicken','Tacos with peppers and onions','Rotisserie chicken and a bagged salad','Salmon and green beans']},
+  'Something salty':{why:'Eat this first. Still want chips? Have a bowl, not the bag.', ideas:['Cheese and crackers','Popcorn','A handful of salted nuts','Pickles and turkey slices']},
+  'Something sweet':{why:'Eat this first. Still want dessert? Have some.', ideas:['Greek yogurt with honey','Apple and peanut butter','Frozen grapes','Banana and a square of chocolate']},
   'Fast food':{why:'Go for it. Just make this the order.', ideas:['Burger and a water','Grilled chicken sandwich','Burrito bowl','Two tacos, skip the soda']},
-  'I skipped a meal':{why:'No big deal. You are probably just hungry, so eat now.', ideas:['Turkey and cheese wrap','Two eggs on toast','Yogurt, fruit and nuts','Leftovers, right now']}
+  'I skipped a meal':{why:'No big deal. Eat this now.', ideas:['Turkey and cheese wrap','Two eggs on toast','Yogurt, fruit and nuts','Leftovers, right now']}
 };
-const PALS = {
-  weight:'<g fill="#3a1c0b"><rect x="254" y="226" width="17" height="52" rx="6"/><rect x="334" y="226" width="17" height="52" rx="6"/></g><g fill="#d92c1a"><rect x="268" y="217" width="17" height="66" rx="6"/><rect x="320" y="217" width="17" height="66" rx="6"/></g><rect x="285" y="244" width="35" height="13" fill="#fffdf6"/>',
-  chips:'<path d="M266 190l72-8 9 88-72 9Z" fill="#d92c1a"/><path d="M322 184l16-2 9 88-16 2Z" fill="#a81b0c"/><path d="M265 190l73-8 1 10-73 8ZM274 270l73-8 1 9-73 8Z" fill="#fffdf6"/><path d="M284 212l40 0-17 31Z" fill="#ffc91f"/><g fill="#3a1c0b"><circle cx="300" cy="219" r="3"/><circle cx="312" cy="219" r="3"/></g>',
-  glass:'<path d="M278 186h62l-8 92h-46Z" fill="#fffdf6"/><path d="M282 207h54l-6 66h-42Z" fill="#36a9e1"/><path d="M318 207h18l-6 66h-14Z" fill="#1c86bd"/><path d="M311 218l9-50 14-7" fill="none" stroke="#d92c1a" stroke-width="6"/>',
-  broccoli:'<path d="M297 226h26l4 51h-32Z" fill="#9ccc4a"/><g fill="#3f8f2f"><circle cx="286" cy="216" r="21"/><circle cx="334" cy="216" r="21"/><circle cx="310" cy="198" r="26"/><circle cx="310" cy="222" r="19"/></g><g fill="#5fb145"><circle cx="302" cy="191" r="10"/><circle cx="281" cy="210" r="7"/></g>'
-};
-const WEAR = [
-  ['sunglasses','<path d="M122 134h112v8q-2 26-27 26-21 0-24-24h-10q-3 24-24 24-25 0-27-26Z" fill="#3a1c0b"/><path d="M132 141l14 0-9 13ZM192 141l14 0-9 13Z" fill="#fff"/>'],
-  ['gym headband','<path d="M106 122q72-32 144 0l5 21q-77-33-154 0Z" fill="#d92c1a"/><path d="M104 131q74-32 148 0" stroke="#fffdf6" stroke-width="5" fill="none"/>'],
-  ['very serious mustache','<path d="M178 166c-12-10-30-6-36 6-5 8-14 8-19 3 4 20 40 23 55 6 15 17 51 14 55-6-5 5-14 5-19-3-6-12-24-16-36-6Z" fill="#3a1c0b"/>'],
-  ['cowboy hat','<path d="M130 88c4-50 22-62 48-50 26-12 44 0 48 50Z" fill="#a4561f"/><path d="M129 76h98l3 15H126Z" fill="#d92c1a"/><path d="M88 80c30 20 150 20 180 0 0 28-40 38-90 38s-90-10-90-38Z" fill="#7d3c12"/>'],
-  ['bow tie','<path d="M178 232l-44-22v44ZM178 232l44-22v44Z" fill="#d92c1a" stroke="#d92c1a" stroke-width="6" stroke-linejoin="round"/><circle cx="178" cy="232" r="11" fill="#8f1509"/>'],
-  ['chef hat','<path d="M130 62c-32-8-24-48 8-42 12-26 68-26 80 0 32-6 40 34 8 42l-4 40h-88Z" fill="#fff" stroke="#dfcfa9" stroke-width="4"/><path d="M133 86q45-9 90 0" stroke="#dfcfa9" stroke-width="5" fill="none"/>'],
-  ['crown','<path d="M122 101l-9-63 34 26 31-42 31 42 34-26-9 63q-56-15-112 0Z" fill="#d92c1a"/><g fill="#fffdf6"><circle cx="113" cy="37" r="7"/><circle cx="178" cy="21" r="8"/><circle cx="243" cy="37" r="7"/><circle cx="178" cy="78" r="8"/></g>']
-];
-const SLEEPY = ['Zzz. Wake me when you did it.','Five more minutes.','Is it food time yet?'];
-const HAPPY = ['Look at us.','Hehehe, that tickles.','That is all for now. Really.','Go have a good day.'];
+const POKES = ['Hehehe, that tickles.','Excuse me, I am getting ready.','Do these make my yolk look big?','I woke up like this.'];
 
-let s = {days:[]}, saved = true, idea = -1, line = 0, seen;
-let view = 'home', craving = '', tip = '', month, picked, chosen = '';   // view: home, crave, snackDone or days
+let s = {days:[]}, saved = true, line = -1, seen;
+let view = 'home', need = '', idea = -1, said = '', month, picked;   // view: home, needs, idea or days
 try {
   const x = JSON.parse(localStorage.getItem(KEY));
   if (x && Array.isArray(x.days)) s = x;
@@ -157,21 +126,18 @@ try {
 s.days.forEach(d => { if (!Array.isArray(d.m)) d.m = ['breakfast']; });   // days saved by the first version
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { saved = false; } };
 // The day turns over at 4am, so a late dinner still counts for the same day.
-const today = () => { const d = new Date(); d.setHours(d.getHours() - 4); return [d.getFullYear(), d.getMonth()+1, d.getDate()].map(n => String(n).padStart(2,'0')).join('-'); };
-const meal = () => { const h = new Date().getHours(); return h < 4 || h >= 16 ? 'dinner' : h < 11 ? 'breakfast' : 'lunch'; };
-const stamp = () => today() + meal();
-const entry = () => s.days.find(d => d.d === today());
-const has = k => !!entry()?.m.includes(k);
-const current = () => view === 'home' ? chosen || meal() : 'snack';   // chosen: a tab he tapped, until the next meal time
-
+const today = () => { const d = new Date(); d.setHours(d.getHours() - 4); return iso(d.getFullYear(), d.getMonth(), d.getDate()); };
 const iso = (y, m, d) => `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
 const local = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m-1, d); };
 const NAMES = {breakfast:'Breakfast', lunch:'Lunch', dinner:'Dinner', gym:'Gym', snack:'Handled a craving'};
+const entry = () => s.days.find(d => d.d === today());
+const has = k => !!entry()?.m.includes(k);
+
 function drawDays() {
   const y = month.getFullYear(), m = month.getMonth(), now = today();
   const first = s.days.reduce((a, d) => d.d < a ? d.d : a, now);
-  $('rule').textContent = 'My days';
-  $('why').textContent = 'Every egg is a good day. Tap one to look back.';
+  $('title').textContent = 'My days';
+  $('sub').textContent = 'Every egg is a good day. Tap one to look back.';
   $('mname').textContent = month.toLocaleDateString('en-US', {month:'long', year:'numeric'});
   $('prev').disabled = iso(y, m, 1).slice(0,7) <= first.slice(0,7);
   $('next').disabled = iso(y, m, 1).slice(0,7) >= now.slice(0,7);
@@ -189,44 +155,38 @@ function drawDays() {
   $('totals').textContent = `So far: ${say(s.days.length, 'good day')}, ${say(meals, 'real meal')}, ${say(gym, 'gym trip')}`;
 }
 function draw() {
-  seen = stamp();
-  const past = view === 'days';
-  $('past').hidden = !past;
-  $('tabs').hidden = view !== 'home';
-  for (const b of $('tabs').children) {
-    const on = b.dataset.k === current(), got = has(b.dataset.k);
-    b.setAttribute('aria-pressed', on);
-    b.className = got ? 'got' : '';
-    b.setAttribute('aria-label', NAMES[b.dataset.k] + (got ? ', done' : ''));
+  seen = today();
+  const home = view === 'home', on = Object.keys(THINGS).filter(has), n = s.days.length;
+  $('tiles').hidden = !home;
+  $('needs').hidden = view !== 'needs';
+  $('past').hidden = view !== 'days';
+  $('egg').hidden = view === 'days';
+  $('main').hidden = view === 'days' || view === 'needs';
+  $('art').setAttribute('class', on.length ? 'worn' : 'bare');
+  $('wear').innerHTML = on.map(k => THINGS[k].art).join('');
+  for (const b of $('tiles').children) {
+    const k = b.dataset.k, got = has(k);
+    b.setAttribute('aria-pressed', got);
+    b.innerHTML = `<svg viewBox="${got ? '0 0 40 24' : THINGS[k].box}" aria-hidden="true">${got ? '<path d="M10 12l7 7L31 4" fill="none" stroke="#3a1c0b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>' : THINGS[k].art}</svg>${THINGS[k].name}<small>${got ? 'Done' : THINGS[k].how}</small>`;
   }
-  $('egg').hidden = $('say').hidden = past;
-  if (past) {
-    for (const i of ['did','pick','undo','cravings','extras','score']) $(i).hidden = true;
-    $('back').hidden = false;
-    return drawDays();
+  if (home) {
+    $('title').textContent = said || (on.length === 4 ? 'Fully dressed!' : on.length ? 'Looking good.' : 'I have nothing to wear!');
+    $('sub').textContent = !saved ? 'This browser is not saving. Turn off private browsing.' : on.length === 4 ? 'You did it all. Go relax.' : on.length ? 'That makes today a good day.' : 'Tap what you did today to dress me.';
+    $('main').textContent = "I'm hungry, help!";
+    $('link').textContent = n ? `See my ${n} good day${n === 1 ? '' : 's'}` : 'See my days';
+  } else if (view === 'needs') {
+    $('title').textContent = 'I got you.';
+    $('sub').textContent = 'What do you need?';
+    $('link').textContent = 'Back';
+  } else if (view === 'idea') {
+    $('title').textContent = NEEDS[need].ideas[idea];
+    $('sub').textContent = NEEDS[need].why;
+    $('main').textContent = 'Sounds good';
+    $('link').textContent = 'Another idea';
+  } else {
+    $('link').textContent = 'Back';
+    drawDays();
   }
-  const key = current(), t = THINGS[key], done = view === 'snackDone' || (view !== 'crave' && has(key));
-  const asking = view === 'crave' && !craving, home = view === 'home';
-  const taps = s.days.reduce((n, d) => n + d.m.length, 0), n = s.days.length;
-  const outfit = WEAR[(taps + WEAR.length - 1) % WEAR.length];
-  $('art').setAttribute('class', done || view === 'crave' ? 'awake' : 'sleep');
-  $('wear').innerHTML = done ? outfit[1] : '';
-  $('pal').innerHTML = PALS[t ? t.pal : 'chips'];
-  $('say').textContent = done ? `Wearing: ${outfit[0]}` : asking ? 'I got you.' : view === 'crave' ? 'Try this first:' : SLEEPY[0];
-  $('rule').textContent = done ? (t ? t.done : 'Craving handled!') : asking ? 'What are you craving?' : view === 'crave' ? tip : t.rule;
-  $('why').textContent = done ? (!t ? 'Nice one. Carry on.' : key === 'gym' || key === meal() ? t.next : 'Got it. That counts.') : asking ? 'Pick the closest one.' : view === 'crave' ? CRAVE[craving].why : tip ? tip + '.' : t.why;
-  $('cravings').hidden = !asking;
-  $('did').hidden = done || asking;
-  $('did').textContent = key === 'gym' ? 'I went!' : 'Did it!';
-  $('pick').hidden = done || asking;
-  $('pick').textContent = tip ? 'Something else' : t ? t.ask : '';
-  $('undo').hidden = !done;
-  $('back').hidden = home;
-  $('extras').hidden = $('score').hidden = !home;
-  const k = n ? (n - 1) % NEED + 1 : 0;
-  $('dots').innerHTML = Array.from({length:NEED}, (_, i) => `<i class="${i < k ? 'on' : ''}"></i>`).join('');
-  $('dots').setAttribute('aria-label', `${k} of ${NEED} eggs collected`);
-  $('count').textContent = !saved ? 'This browser is not saving. Turn off private browsing.' : n ? `${n} good ${n === 1 ? 'day' : 'days'}. One tap makes a good day.` : 'One tap makes a good day.';
 }
 function party() {
   const colors = ['#d92c1a','#fffdf6','#ff9d00','#36a9e1','#3a1c0b'];
@@ -240,38 +200,41 @@ function party() {
 }
 function poke() { const a = $('art'); a.classList.remove('poke'); void a.getBoundingClientRect(); a.classList.add('poke'); }
 
-function go(v) { view = v; craving = tip = ''; idea = -1; draw(); }
-function suggest(list) {
+function go(v) { view = v; said = ''; draw(); scrollTo(0, 0); }
+function suggest() {
+  const list = NEEDS[need].ideas;
   let i; do i = Math.floor(Math.random()*list.length); while (i === idea);
-  idea = i; tip = list[i]; draw();
+  idea = i; go('idea');
 }
-$('cravings').innerHTML = Object.keys(CRAVE).map(c => `<button type="button">${c}</button>`).join('');
-$('cravings').onclick = e => {
+$('tiles').innerHTML = Object.keys(THINGS).map(k => `<button type="button" data-k="${k}"></button>`).join('');
+$('tiles').onclick = e => {
   const b = e.target.closest('button');
-  if (b) { craving = b.textContent; suggest(CRAVE[craving].ideas); $('did').focus({preventScroll:true}); }
+  if (!b) return;
+  if (seen !== today()) { go('home'); return; }   // a new day started while the page was open
+  const k = b.dataset.k;
+  let d = entry();
+  if (d && d.m.includes(k)) {
+    d.m = d.m.filter(x => x !== k);
+    if (!d.m.length) s.days = s.days.filter(x => x !== d);
+    said = '';
+  } else {
+    if (!d) s.days.push(d = {d:today(), m:[]});
+    d.m.push(k);
+    said = Object.keys(THINGS).every(has) ? '' : THINGS[k].says;
+    party();
+    navigator.storage?.persist?.().catch(() => {});
+  }
+  save(); draw(); poke();
 };
-$('did').onclick = () => {
-  if (stamp() !== seen && view === 'home') { chosen = ''; go('home'); return; }   // the meal changed while the page was open
-  const key = current();
-  let e = entry();
-  if (!e) s.days.push(e = {d:today(), r:0, m:[]});
-  if (key === 'snack' || !e.m.includes(key)) e.m.push(key);
-  save();
-  go(key === 'snack' ? 'snackDone' : view);
-  poke(); party();
-  navigator.storage?.persist?.().catch(() => {});
-  $('egg').focus({preventScroll:true});
+$('needs').innerHTML = Object.keys(NEEDS).map(k => `<button type="button">${k}</button>`).join('');
+$('needs').onclick = e => { const b = e.target.closest('button'); if (b) { need = b.textContent; idea = -1; suggest(); } };
+$('main').onclick = () => go(view === 'home' ? 'needs' : 'home');
+$('link').onclick = () => {
+  if (view === 'idea') suggest();
+  else if (view === 'home') { picked = today(); month = local(picked); month.setDate(1); go('days'); }
+  else go('home');
 };
-$('undo').onclick = () => {
-  const e = entry(), i = e ? e.m.lastIndexOf(current()) : -1;
-  if (i >= 0) { e.m.splice(i, 1); if (!e.m.length) s.days = s.days.filter(d => d !== e); save(); }
-  go('home');
-};
-$('pick').onclick = () => suggest(view === 'crave' ? CRAVE[craving].ideas : THINGS[current()].ideas);
-$('crave').onclick = () => go('crave');
-$('tabs').innerHTML = ['breakfast','lunch','dinner','gym'].map(k => `<button type="button" data-k="${k}">${NAMES[k]}</button>`).join('');
-$('tabs').onclick = e => { const b = e.target.closest('button'); if (b) { chosen = b.dataset.k; go('home'); } };
-$('days').onclick = () => { picked = today(); month = local(picked); month.setDate(1); go('days'); scrollTo(0, 0); };
+$('egg').onclick = () => { if (view === 'home') { said = POKES[++line % POKES.length]; draw(); } poke(); };
 const turn = n => { month = new Date(month.getFullYear(), month.getMonth() + n, 1); draw(); };
 $('prev').onclick = () => turn(-1);
 $('next').onclick = () => turn(1);
@@ -279,9 +242,7 @@ $('cal').onclick = e => {
   const b = e.target.closest('button');
   if (b) { picked = b.dataset.k; draw(); $('cal').querySelector('.sel').focus({preventScroll:true}); }
 };
-$('back').onclick = () => view === 'crave' && craving ? go('crave') : go('home');
-$('egg').onclick = () => { const l = $('art').classList.contains('awake') ? HAPPY : SLEEPY; $('say').textContent = l[++line % l.length]; poke(); };
-const newDay = () => { if (!document.hidden && seen !== stamp()) { chosen = ''; go('home'); } };
+const newDay = () => { if (!document.hidden && seen !== today()) go('home'); };
 document.addEventListener('visibilitychange', newDay);
 setInterval(newDay, 30000);
 draw();
