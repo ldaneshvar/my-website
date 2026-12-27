@@ -18,7 +18,7 @@
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--yolk);color:var(--ink);font:500 17px/1.4 Figtree,system-ui,sans-serif;overflow-x:clip}
-main{min-height:100%;max-width:460px;margin:auto;display:flex;flex-direction:column;justify-content:space-evenly;gap:12px;text-align:center;
+main{position:relative;min-height:100%;max-width:460px;margin:auto;display:flex;flex-direction:column;justify-content:space-evenly;gap:12px;text-align:center;
   padding:max(16px,env(safe-area-inset-top)) 20px max(18px,env(safe-area-inset-bottom))}
 h1{font:400 clamp(34px,10.5vw,46px)/1.02 "Lilita One",Figtree,sans-serif;margin:0 0 8px;text-wrap:balance}
 p{margin:0;text-wrap:balance}
@@ -27,20 +27,22 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radi
 [hidden]{display:none!important}
 #egg{display:block;width:100%;padding:0;border-radius:40px;-webkit-tap-highlight-color:transparent}
 #egg svg{display:block;width:100%;height:min(36vh,330px);overflow:visible}
-#body{transform-origin:180px 270px;animation:breathe 3.4s ease-in-out infinite}
+.body{transform-origin:180px 270px;animation:breathe 3.4s ease-in-out infinite}
 .bare .smile,.worn .oh{display:none}
 .pop{transform-box:fill-box;transform-origin:50% 100%;animation:pop .5s cubic-bezier(.3,1.8,.5,1)}
-.poke #body{animation:jig .5s}
+.poke .body{animation:jig .5s}
 .big{width:100%;min-height:62px;padding:12px 20px;border-radius:22px;background:var(--red);color:#fff;font:400 23px/1.1 "Lilita One",Figtree,sans-serif;box-shadow:0 6px 0 #8f1509}
 .big:active{transform:translateY(5px);box-shadow:0 1px 0 #8f1509}
+.links{display:flex;justify-content:center;gap:6px;margin-top:10px}
+.links .link{margin:0}
 .link{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px;padding:8px 14px;margin-top:10px}
-#tiles,#needs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#tiles,.pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 #tiles button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:104px;padding:8px;border-radius:20px;background:var(--white);font-size:19px}
 #tiles svg{height:36px;width:64px}
 #tiles small{font-size:14px;font-weight:500}
 #tiles [aria-pressed=true]{background:#eaa900}
-#needs button{background:var(--white);border-radius:18px;min-height:64px;padding:8px;font-size:18px}
-#needs button:last-child{grid-column:1/-1}
+.pick button{background:var(--white);border-radius:18px;min-height:64px;padding:8px;font-size:18px}
+.pick button:last-child:nth-child(odd){grid-column:1/-1}
 #past{background:var(--white);border-radius:24px;padding:12px}
 #month{display:flex;justify-content:space-between;align-items:center;font-size:19px}
 #month button{width:48px;font-size:22px}
@@ -50,8 +52,37 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radi
 #cal button:disabled{opacity:.4;cursor:default}
 #cal .good{background:radial-gradient(circle at 50% 50%,#ffb01f 0 15px,#f6e7c3 16px)}
 #cal .sel{box-shadow:inset 0 0 0 3px var(--red)}
-#detail{margin:10px 0;min-height:52px}
+#detail{display:flex;align-items:center;justify-content:center;gap:8px;margin:8px 0;min-height:84px}
+#look svg{display:block;width:118px;height:78px;overflow:visible}
+#look .body{animation:none}
 #totals{border-top:2px solid #f1e4c8;padding-top:10px;font-weight:700}
+#mail{position:absolute;left:16px;top:max(14px,env(safe-area-inset-top));z-index:2;display:flex;align-items:center;gap:7px;background:var(--white);border-radius:16px;padding:6px 13px 6px 10px;font-size:16px;animation:wiggle 2.4s ease-in-out infinite}
+#mail svg{width:28px;height:22px}
+.mini svg{height:19vh!important}
+.dance .body{animation:dance .7s ease-in-out infinite}
+.walking .body{animation:waddle 1s ease-in-out infinite}
+.card{background:var(--white);border-radius:20px;padding:14px;text-align:center}
+.card svg{display:block;width:100%;height:auto;border-radius:10px}
+.note{font-size:21px;line-height:1.35;padding:26px 20px;white-space:pre-wrap;overflow-wrap:anywhere}
+.rows{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:8px}
+.rows li{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--white);border-radius:14px;padding:4px 6px 4px 16px;text-align:left;overflow-wrap:anywhere}
+.stack{display:grid;gap:10px}
+.ask{display:flex;gap:8px}
+input,textarea{font:500 17px/1.35 Figtree,system-ui,sans-serif;color:inherit;width:100%;background:var(--white);border:2px solid #eaa900;border-radius:14px;padding:11px 14px;min-height:50px;resize:none}
+input:focus-visible,textarea:focus-visible{outline:3px solid var(--ink);outline-offset:1px}
+label{display:grid;gap:4px;text-align:left;font-weight:700}
+.plain{background:var(--white);border-radius:14px;padding:10px 18px;flex:none}
+a.big{display:grid;place-items:center;text-decoration:none}
+#album{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#album button{padding:0;border-radius:10px;overflow:hidden;min-height:56px;background:var(--white)}
+#album button:disabled{background:none;border:2px dashed #b98400;font-size:22px;cursor:default;color:#8a6200}
+#album svg{display:block;width:100%;height:56px}
+.path{position:relative;height:16px;border-radius:9px;background:#eaa900;overflow:hidden}
+.path i{position:absolute;inset:0 auto 0 0;background:var(--red);border-radius:9px}
+.oops{font-weight:700;min-height:24px}
+@keyframes wiggle{0%,80%,100%{transform:none}85%{transform:rotate(-7deg)}92%{transform:rotate(6deg)}}
+@keyframes dance{25%{transform:rotate(-8deg) translateY(-8px)}75%{transform:rotate(8deg) translateY(-8px)}}
+@keyframes waddle{25%{transform:translateX(-7px) rotate(-5deg)}75%{transform:translateX(7px) rotate(5deg)}}
 @keyframes pop{from{transform:scale(0)}}
 @keyframes breathe{50%{transform:scale(1.02,.98)}}
 @keyframes jig{25%{transform:rotate(-7deg) scale(1.05,.94)}60%{transform:rotate(6deg) scale(.96,1.06)}}
@@ -65,10 +96,11 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radi
 </head>
 <body>
 <main>
+  <button id="mail" type="button" hidden><svg viewBox="0 0 28 22" aria-hidden="true"><rect x="1" y="1" width="26" height="20" rx="3" fill="#d92c1a"/><path d="M2 3l12 10L26 3" fill="none" stroke="#fffdf6" stroke-width="2.5" stroke-linejoin="round"/></svg>You got mail</button>
   <button id="egg" type="button" aria-label="Poke the egg">
     <svg id="art" class="bare" viewBox="-50 0 460 300" aria-hidden="true">
       <ellipse cx="180" cy="277" rx="150" ry="14" fill="#e2a300"/>
-      <g id="body">
+      <g class="body">
         <path d="M61 118C80 55 126 73 163 43c42-34 94-14 105 25 9 32 58 39 68 86 11 53-29 69-49 95-26 33-62 13-99 24-44 13-91 9-108-27-13-28-54-35-51-73 2-24 24-34 32-55Z" fill="#fffdf6"/>
         <path d="M31 187c12 27 40 35 49 59 17 36 64 40 108 27 37-11 73 9 99-24 17-22 48-38 50-75-15 26-41 34-61 52-26 24-61 12-98 20-48 11-83 4-101-20-12-17-35-22-46-39Z" fill="#f1e4c8"/>
         <circle cx="178" cy="153" r="78" fill="#ff9d00"/>
@@ -85,16 +117,16 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radi
   </button>
   <div><h1 id="title" aria-live="polite"></h1><p id="sub"></p></div>
   <div id="tiles"></div>
-  <div id="needs" hidden></div>
+  <div id="panel" hidden></div>
   <div id="past" hidden>
     <div id="month"><button id="prev" type="button" aria-label="Previous month">&larr;</button><b id="mname" aria-live="polite"></b><button id="next" type="button" aria-label="Next month">&rarr;</button></div>
     <div id="cal"></div>
-    <div id="detail" aria-live="polite"><b id="dname"></b><p id="dlist"></p></div>
+    <div id="detail" aria-live="polite"><div id="look"></div><div><b id="dname"></b><p id="dlist"></p></div></div>
     <p id="totals"></p>
   </div>
   <div>
     <button id="main" class="big" type="button"></button>
-    <button id="link" class="link" type="button"></button>
+    <div class="links"><button id="link" class="link" type="button"></button><button id="more" class="link" type="button"></button></div>
   </div>
 </main>
 <script>
@@ -190,11 +222,31 @@ const NEEDS = {
   'Fast food':{why:'Go for it. Just make this the order.', ideas:['Burger and a water','Grilled chicken sandwich','Burrito bowl','Two tacos, skip the soda']},
   'I skipped a meal':{why:'No big deal. Eat this now.', ideas:['Turkey and cheese wrap','Two eggs on toast','Yogurt, fruit and nuts','Leftovers, right now']}
 };
+// One postcard per good day, in this order. It arrives the next morning.
+const hill = c => `<path d="M0 150q80-26 160 0t160-6v56H0Z" fill="${c}"/>`;
+const PLACES = [
+  ['Paris','I asked for a croissant. They looked nervous.','#ffb3c7',hill('#6fae4f')+'<path d="M222 26l9 0 8 62 22 72h-17q-18-34-36 0h-17l22-72Z" fill="#5c4a6e"/><path d="M208 92h36M200 122h52" stroke="#ffb3c7" stroke-width="5"/>'],
+  ['The moon','One small step. Zero oxygen. Great views.','#241a4a','<circle cx="236" cy="52" r="28" fill="#36a9e1"/><path d="M220 44q16-14 24 2t12 20q-20 12-30 0Z" fill="#5fb145"/><g fill="#fff"><circle cx="40" cy="34" r="3"/><circle cx="110" cy="22" r="2"/><circle cx="170" cy="60" r="3"/><circle cx="296" cy="100" r="2"/></g><path d="M0 146q160-40 320 0v54H0Z" fill="#cfcad8"/><ellipse cx="250" cy="164" rx="28" ry="8" fill="#a9a2b8"/>'],
+  ['Hawaii','Got a tan. Might be over easy now.','#ff9a5c','<circle cx="150" cy="70" r="34" fill="#ffe066"/><path d="M0 120h320v80H0Z" fill="#1c9bb5"/><path d="M130 200q70-60 190-44v44Z" fill="#ffe1a1"/><path d="M252 168q-4-56 10-96" stroke="#7d3c12" stroke-width="10" fill="none"/><path d="M262 72q-44-22-58 14 30-14 58-14Zq44-22 56 18-28-16-56-18Zq-8-40-42-38 26 8 42 38Zq14-38 44-30-26 6-44 30Z" fill="#2f8f3f"/>'],
+  ['Egypt','Found my great-great-grandegg. He is a mummy.','#ffd98a','<circle cx="60" cy="44" r="22" fill="#fff3c4"/><path d="M210 40l84 116H126Z" fill="#d99a3d"/><path d="M210 40l84 116h-60Z" fill="#b3772a"/><path d="M286 96l50 62H236Z" fill="#c98a33"/><path d="M0 154h320v46H0Z" fill="#edbd62"/>'],
+  ['New York','Everyone here wants me with bacon and cheese. Rude.','#7fc4ee','<path d="M126 90h34v90h-34ZM168 60h30v120h-30ZM240 74h36v106h-36ZM284 104h36v76h-36Z" fill="#4a5a8c"/><path d="M204 180V56l14-14V18l4 0v24l14 14v124Z" fill="#33406b"/><g fill="#ffe066"><path d="M134 100h7v9h-7ZM146 118h7v9h-7ZM176 72h6v9h-6ZM186 96h6v9h-6ZM250 88h8v9h-8ZM262 110h8v9h-8ZM214 74h5v9h-5ZM223 98h5v9h-5Z"/></g><path d="M0 164h320v36H0Z" fill="#6b7280"/>'],
+  ['Under the sea','Met a fish. He said hi. I said, eggs-cuse me?','#1878a8','<path d="M0 160q80-22 160 0t160 0v40H0Z" fill="#ecd08a"/><path d="M196 80q40-36 76 0l26-20v44l-26-20q-36 36-76-4Z" fill="#ff7a3d"/><circle cx="214" cy="76" r="5" fill="#120b07"/><path d="M288 168q-14-24 0-44t0-40" stroke="#2f8f3f" stroke-width="9" fill="none"/><g fill="none" stroke="#bfe6f7" stroke-width="3"><circle cx="180" cy="50" r="7"/><circle cx="168" cy="28" r="5"/></g>'],
+  ['London','Had tea. The toast soldiers were scary.','#b9c4d6',hill('#5f9a52')+'<path d="M208 62h40v98h-40Z" fill="#c79a5b"/><path d="M204 62h48l-24-46Z" fill="#6b4a2a"/><circle cx="228" cy="84" r="15" fill="#fffdf6"/><path d="M228 75v9l7 4" stroke="#120b07" stroke-width="3" fill="none"/><path d="M262 132h50v32h-50Z" fill="#d92c1a"/><path d="M267 137h11v9h-11ZM282 137h11v9h-11ZM297 137h11v9h-11Z" fill="#d5f1ff"/><circle cx="274" cy="165" r="6"/><circle cx="300" cy="165" r="6"/>'],
+  ['The North Pole','Finally, a place where I can stay fresh.','#a5ddf5','<path d="M170 150l34-84 26 34 22-46 50 96Z" fill="#fff"/><path d="M252 54l50 96h-40Z" fill="#d3ebf7"/><path d="M0 146q160-20 320 4v50H0Z" fill="#eef9ff"/><path d="M286 178v-54" stroke="#94501f" stroke-width="5"/><path d="M286 124h32l-8 10 8 10h-32Z" fill="#d92c1a"/>'],
+  ['The desert','Hot enough to fry me. Literally.','#ffb347','<circle cx="70" cy="42" r="26" fill="#fff0a8"/><path d="M0 146q90-30 180 0t140-8v62H0Z" fill="#e58a3a"/><path d="M236 164V66a14 14 0 0 1 28 0v98Z" fill="#3f8f2f"/><path d="M240 124h-26V96M260 112h28V82" stroke="#3f8f2f" stroke-width="15" stroke-linecap="round" stroke-linejoin="round" fill="none"/>'],
+  ['Japan','Met a ramen egg. He has such nice skin.','#ffe3ea','<circle cx="236" cy="66" r="42" fill="#d92c1a"/><path d="M112 158l74-92q18 10 38 0l76 92Z" fill="#5a78b8"/><path d="M186 66q18 10 38 0l20 24-14 8-14-10-12 12-14-12-12 10-10-10Z" fill="#fff"/><path d="M0 154h320v46H0Z" fill="#7fb069"/>'],
+  ['San Francisco','Fog everywhere. Great for my complexion.','#ffc9a3','<path d="M0 140h320v60H0Z" fill="#3b8ea8"/><path d="M158 40h10v120h-10ZM268 40h10v120h-10Z" fill="#d1401f"/><path d="M100 124h220" stroke="#d1401f" stroke-width="7"/><path d="M100 100q40-10 63-58 55 130 110 0 14 40 47 58" stroke="#d1401f" stroke-width="4" fill="none"/><g fill="#fff" opacity=".85"><ellipse cx="220" cy="146" rx="70" ry="12"/><ellipse cx="290" cy="132" rx="46" ry="10"/></g>'],
+  ['Outer space','The aliens asked for our leader. I said chips.','#150f33','<circle cx="236" cy="60" r="32" fill="#e58a3a"/><ellipse cx="236" cy="60" rx="58" ry="11" fill="none" stroke="#ffe066" stroke-width="6"/><g fill="#fff"><circle cx="30" cy="30" r="2"/><circle cx="120" cy="40" r="3"/><circle cx="160" cy="16" r="2"/><circle cx="300" cy="24" r="2"/></g><path d="M0 156q160-30 320 0v44H0Z" fill="#4c9a5f"/><path d="M250 162q0-32 24-32t24 32Z" fill="#8ccf2e"/><circle cx="266" cy="146" r="5"/><circle cx="282" cy="146" r="5"/><path d="M264 132l-8-14M284 132l8-14" stroke="#8ccf2e" stroke-width="4"/>'],
+  ['The farm','Visited my mom. She asked when I will hatch.','#a8dcf5',hill('#7cc04a')+'<path d="M190 100l40-36 40 36v62h-80Z" fill="#c62f1d"/><path d="M182 104l48-44 48 44" stroke="#fffdf6" stroke-width="7" fill="none"/><path d="M216 120h28v42h-28Z" fill="#fffdf6"/><path d="M216 120l28 42M244 120l-28 42" stroke="#c62f1d" stroke-width="4"/><path d="M284 170q-6-26 14-26l6-12 8 12q6 26-12 26Z" fill="#fff"/><path d="M314 146l8 4-8 4Z" fill="#ff9d00"/>'],
+  ['The carnival','Rode the wheel six times. I am scrambled.','#5b3aa0','<path d="M230 90l-34 76M230 90l34 76" stroke="#fffdf6" stroke-width="7"/><circle cx="230" cy="84" r="56" fill="none" stroke="#ffe066" stroke-width="7"/><path d="M174 84h112M230 28v112M190 44l80 80M270 44l-80 80" stroke="#ffe066" stroke-width="3"/><g fill="#ff4f9a"><circle cx="230" cy="28" r="10"/><circle cx="286" cy="84" r="10"/><circle cx="230" cy="140" r="10"/><circle cx="174" cy="84" r="10"/></g><path d="M0 164h320v36H0Z" fill="#2f8f3f"/>']
+];
+const STROLL = ['Left foot. Imaginary right foot.','Look at that tree. Great tree.','I am basically an athlete.','Wave at a dog for me.','Almost there. My yolk is glowing.'];
+
 const CONFETTI = ['#d92c1a','#fffdf6','#ff4f9a','#36a9e1','#8a46d8','#2f8f3f','#ff7a00'];
 const POKES = ['Hehehe, that tickles.','Excuse me, I am getting ready.','Do these make my yolk look big?','I woke up like this.'];
 
 let s = {days:[]}, saved = true, line = -1, seen;
-let view = 'home', need = '', idea = -1, said = '', last = '', fresh = '', month, picked;   // view: home, needs, idea or days
+let view = 'home', need = '', idea = -1, said = '', last = '', fresh = '', month, picked, card = -1, letter = '', oops = '', panel = '', busy = false;
 try {
   const x = JSON.parse(localStorage.getItem(KEY));
   if (x && Array.isArray(x.days)) s = x;
@@ -205,15 +257,139 @@ const save = () => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch
 const today = () => { const d = new Date(); d.setHours(d.getHours() - 4); return iso(d.getFullYear(), d.getMonth(), d.getDate()); };
 const iso = (y, m, d) => `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
 const local = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m-1, d); };
-const NAMES = {breakfast:'Breakfast', lunch:'Lunch', dinner:'Dinner', gym:'Gym', snack:'Handled a craving'};
+const NAMES = {breakfast:'Breakfast', lunch:'Lunch', dinner:'Dinner', gym:'Gym', snack:'Handled a craving', walk:'10-minute walk'};
 const entry = () => s.days.find(d => d.d === today());
 const has = k => !!entry()?.m.includes(k);
+const esc = x => String(x).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const say = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+const worn = m => Object.keys(THINGS).filter(k => m.includes(k));
+const clothes = (on, date) => LAYERS.filter(k => on.includes(k)).map(k => outfit(k, date).art).join('');
+const pals = on => on.map(k => `<g transform="translate(${THINGS[k].x})"><g class="${k === fresh ? 'pop' : ''}">${THINGS[k].pal}</g></g>`).join('');
+const BLANK = $('art').innerHTML;
+const eggArt = (on, date) => BLANK.replace('<g id="wear"></g>', `<g>${clothes(on, date)}</g>`).replace('<g id="pals"></g>', `<g>${pals(on)}</g>`);
+const eggSVG = (on, date) => `<svg class="${on.length ? 'worn' : 'bare'}" viewBox="-50 0 460 300" aria-hidden="true">${eggArt(on, date)}</svg>`;
+const note = d => { let e = entry(); if (!e) s.days.push(e = {d:today(), m:[]}); if (!e.m.includes(d)) e.m.push(d); };
+
+// ---- Mail: hugs, notes, postcards and the weekly recap all come through one envelope.
+const sorted = () => [...s.days].sort((a, b) => a.d < b.d ? -1 : 1);
+const trips = () => sorted().filter(d => d.d < today());
+const shift = (k, n) => { const d = local(k); d.setDate(d.getDate() + n); return iso(d.getFullYear(), d.getMonth(), d.getDate()); };
+const monday = () => shift(today(), -((local(today()).getDay() + 6) % 7));
+const lastWeek = () => { const m = monday(), a = shift(m, -7); return sorted().filter(d => d.d >= a && d.d < m); };
+function nextMail() {
+  const box = s.pair?.partner ? s.pair.mail || [] : [], n = box.find(x => x.kind === 'note'), trip = trips().at(-1);
+  const hug = box.find(x => x.kind === 'hug');
+  if (hug) return {kind:'hug', id:hug.id};
+  if (n && entry() && s.noteDay !== today()) return {kind:'note', id:n.id};
+  if (trip && s.card !== trip.d) return {kind:'card', d:trip.d};
+  if (lastWeek().length && s.recap !== monday()) return {kind:'recap'};
+  if (n && !entry()) return {kind:'sealed'};
+  return null;
+}
+async function openMail() {
+  const m = nextMail();
+  if (!m || busy) return;
+  if (m.kind === 'card') { s.card = m.d; card = (trips().length - 1) % PLACES.length; save(); go('card'); }
+  else if (m.kind === 'recap') { s.recap = monday(); save(); go('recap'); party(); }
+  else if (m.kind === 'sealed') go('sealed');
+  else {
+    busy = true;
+    try {
+      const r = await rpc('open', {id:m.id});
+      if (s.pair) s.pair.mail = s.pair.mail.filter(x => x.id !== m.id);
+      if (r.error) { save(); draw(); }
+      else if (m.kind === 'hug') { save(); go('hug'); party(); }
+      else {
+        letter = r.body; s.noteDay = today();
+        (s.notes ||= []).push({d:today(), t:r.body, from:s.pair.partner.name});
+        save(); go('note'); party();
+      }
+    } catch { said = 'The mail is stuck.'; last = ''; draw(); }
+    busy = false;
+  }
+}
+
+// ---- Two eggs. Each phone keeps a random secret; the server knows only its hash.
+// Shared: a first name, today's taps, hugs and notes. Past days never leave the phone.
+const API = 'https://zczgtpgbzvnplpbfqenb.supabase.co/rest/v1/rpc/egg_', API_KEY = 'sb_publishable_QhGNSIL7ik6s0rpes5kP0g_zpV-tbuE';   // a public key, meant to be in the page
+async function rpc(name, args = {}, token = s.pair?.token) {
+  const body = {p_token:token};
+  for (const k in args) body['p_' + k] = args[k];
+  const r = await fetch(API + name, {method:'POST', headers:{apikey:API_KEY, 'Content-Type':'application/json'}, body:JSON.stringify(body), signal:AbortSignal.timeout?.(9000)});
+  if (!r.ok) throw new Error(r.status);
+  return r.json();
+}
+const secret = () => Array.from(crypto.getRandomValues(new Uint8Array(32)), b => b.toString(16).padStart(2, '0')).join('');
+let syncing = false;
+async function sync() {
+  if (!s.pair || syncing || document.hidden) return;
+  syncing = true;
+  const token = s.pair.token;
+  try {
+    const r = await rpc('sync', {day:today(), items:entry()?.m || []});
+    if (s.pair?.token !== token) return;
+    if (r.gone || (!r.paired && s.pair.partner)) s.pair = null;
+    else if (r.paired) {
+      const isNew = !s.pair.partner;
+      s.pair = {token, partner:{name:r.name, day:r.day, items:r.items}, mail:r.mail};
+      if (isNew) party();
+    }
+    save();
+    if (['home','ours'].includes(view)) draw();
+  } catch {} finally { syncing = false; }
+}
+async function pair(how) {
+  const name = $('myname').value.trim(), code = $('code').value.trim();
+  oops = !name ? 'Add your first name.' : how === 'join' && !code ? 'Type the code from the other phone.' : '';
+  if (oops || busy) { $('oops').textContent = oops; return; }
+  busy = true;
+  const token = secret();
+  try {
+    const r = await rpc(how, how === 'join' ? {name, code} : {name}, token);
+    if (r.error) $('oops').textContent = r.error === 'code' ? 'That code did not work. Check it, or get a new one.' : 'That did not work. Try again.';
+    else { s.pair = {token, code:r.code}; save(); await sync(); draw(); }
+  } catch { $('oops').textContent = 'No connection. Try again in a minute.'; }
+  busy = false;
+}
+async function send(kind) {
+  const body = kind === 'note' ? $('words').value.trim() : '';
+  if (busy) return;
+  if (kind === 'note' && !body) { $('oops').textContent = 'Write something first.'; return; }
+  busy = true;
+  try {
+    const r = await rpc('send', {kind, body});
+    $('oops').textContent = r.error === 'full' ? 'That mailbox is full. Wait until some get opened.' : r.error ? 'That did not send. Try again.' : kind === 'note' ? 'Sealed and sent!' : 'Sent! That egg is about to dance.';
+    if (!r.error) { if (kind === 'note') $('words').value = ''; party(); }
+  } catch { $('oops').textContent = 'No connection. It was not sent.'; }
+  busy = false;
+}
+async function leave() {
+  if (busy) return;
+  busy = true;
+  try { await rpc('leave'); s.pair = null; save(); go('ours'); }
+  catch { $('sub').textContent = 'No connection. Try again in a minute.'; }
+  busy = false;
+}
+
+// ---- Walk the egg. The end time is saved, so locking the phone is fine.
+const WALK = 10*60e3;
+function checkWalk() {
+  if (!s.walk) return;
+  if (Date.now() < s.walk) { if (view === 'walk') draw(); return; }
+  const late = Date.now() - s.walk > 3*36e5;
+  s.walk = 0;
+  if (!late) note('walk');
+  save(); sync();
+  if (!late && ['home','walk','more'].includes(view)) { go('walked'); party(); } else draw();
+}
+function ideas() {
+  const own = s.meals || [];
+  return need !== 'A meal idea' || !own.length ? NEEDS[need].ideas : own.length > 1 ? own : [...own, ...NEEDS[need].ideas];
+}
 
 function drawDays() {
   const y = month.getFullYear(), m = month.getMonth(), now = today();
   const first = s.days.reduce((a, d) => d.d < a ? d.d : a, now);
-  $('title').textContent = 'My days';
-  $('sub').textContent = 'Every egg is a good day. Tap one to look back.';
   $('mname').textContent = month.toLocaleDateString('en-US', {month:'long', year:'numeric'});
   $('prev').disabled = iso(y, m, 1).slice(0,7) <= first.slice(0,7);
   $('next').disabled = iso(y, m, 1).slice(0,7) >= now.slice(0,7);
@@ -224,46 +400,105 @@ function drawDays() {
   }
   $('cal').innerHTML = h;
   const e = s.days.find(x => x.d === picked);
-  $('dname').textContent = picked === now ? 'Today' : local(picked).toLocaleDateString('en-US', {weekday:'long', month:'long', day:'numeric'});
+  $('look').innerHTML = eggSVG(e ? worn(e.m) : [], picked);
+  $('dname').textContent = picked === now ? 'Today' : local(picked).toLocaleDateString('en-US', {weekday:'short', month:'long', day:'numeric'});
   $('dlist').textContent = e ? Object.keys(NAMES).filter(k => e.m.includes(k)).map(k => NAMES[k]).join(', ') : picked === now ? 'Nothing yet. Plenty of time.' : 'A rest day. That is okay.';
   const all = s.days.flatMap(d => d.m), gym = all.filter(k => k === 'gym').length, meals = all.filter(k => ['breakfast','lunch','dinner'].includes(k)).length;
-  const say = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
   $('totals').textContent = `So far: ${say(s.days.length, 'good day')}, ${say(meals, 'real meal')}, ${say(gym, 'gym trip')}`;
+}
+// Every screen is described here: words, the egg, an optional panel, and at most three buttons.
+const back = (to = 'home') => ['Back', () => go(to)];
+const SCREENS = {
+  home() {
+    const m = entry()?.m || [], on = worn(m), n = s.days.length;
+    return {
+      title:said || (on.length === 4 ? 'Fully dressed!' : on.length ? 'Looking good.' : 'I have nothing to wear!'),
+      sub:!saved ? 'This browser is not saving. Turn off private browsing.' : on.length === 4 ? 'You did it all. Go relax.' : said && last ? THINGS[last].says : m.length ? 'That makes today a good day.' : 'Tap what you did. Get a surprise outfit.',
+      main:["I'm hungry, help!", () => go('needs')],
+      link:[n ? `My ${say(n, 'good day')}` : 'My days', () => { picked = today(); month = local(picked); month.setDate(1); go('days'); }],
+      more:['More fun', () => go('more')]
+    };
+  },
+  needs:() => ({title:'I got you.', sub:'What do you need?', link:back(),
+    panel:`<div class="pick">${Object.keys(NEEDS).map(k => `<button type="button" data-need="${k}">${k}</button>`).join('')}</div>`}),
+  idea:() => ({title:ideas()[idea], sub:NEEDS[need].why, main:['Sounds good', () => { go('home'); party(); }], link:['Another idea', suggest]}),
+  days:() => ({title:'My days', sub:'Every egg is a good day. Tap one to see the outfit.', egg:false, link:back()}),
+  more:() => ({title:'More fun', sub:'Only if you feel like it.', mini:true, link:back(),
+    panel:`<div class="pick">${[['walk','Walk the egg'],['ours','Our two eggs'],['meals','My go-to meals'],['remind','Meal reminders'],['keep','My keepsakes']].map(([k, w]) => `<button type="button" data-go="${k}">${w}</button>`).join('')}</div>`}),
+  walk() {
+    if (!s.walk) return {title:'Walk the egg', sub:'Ten easy minutes. Right after a meal is perfect.', main:['Start walking', () => { s.walk = Date.now() + WALK; save(); draw(); }], link:back('more')};
+    const left = Math.max(0, s.walk - Date.now()), sec = Math.ceil(left/1000), done = 1 - left/WALK;
+    return {title:`${Math.floor(sec/60)}:${String(sec % 60).padStart(2,'0')}`, sub:STROLL[Math.min(4, Math.floor(done*5))], pose:'walking', quiet:true,
+      panel:`<div class="stack"><div class="path"><i style="width:${(done*100).toFixed(1)}%"></i></div><p>You can lock your phone. I will keep count.</p></div>`,
+      link:['Stop', () => { s.walk = 0; save(); go('home'); }]};
+  },
+  walked:() => ({title:'We made it!', sub:'My legs hurt, and I do not have legs.', pose:'dance', main:['Good walk', () => go('home')]}),
+  meals:() => ({title:'My go-to meals', sub:'Save up to 5. The red button will pick from these.', egg:false, link:back('more'),
+    panel:`<ul class="rows">${(s.meals || []).map((m, i) => `<li>${esc(m)}<button type="button" data-drop="${i}" aria-label="Remove ${esc(m)}">Remove</button></li>`).join('')}</ul>${(s.meals || []).length < 5 ? '<form class="ask" id="mealform"><input id="meal" maxlength="50" placeholder="Chicken and rice" aria-label="A meal you like" autocomplete="off"><button class="plain">Add</button></form>' : ''}`}),
+  remind:() => ({title:'Never leave me naked', sub:'Three daily alerts: breakfast 9:00, lunch 12:30, dinner 6:30.', link:back('more'),
+    panel:'<div class="stack"><a class="big" href="good-egg-reminders.ics">Add to my calendar</a><p>Change the times in your calendar app. If nothing opens, three phone alarms work too.</p></div>'}),
+  keep() {
+    const n = Math.min(trips().length, PLACES.length), notes = [...(s.notes || [])].reverse();
+    return {title:'My keepsakes', sub:`${n} of ${PLACES.length} postcards. A new one comes after each good day.`, egg:false, link:back('more'),
+      panel:`<div class="stack"><div id="album">${PLACES.map((p, i) => i < n ? `<button type="button" data-card="${i}" aria-label="${p[0]}">${scene(i, null, true)}</button>` : '<button type="button" disabled aria-label="Not found yet">?</button>').join('')}</div>${notes.length ? `<ul class="rows">${notes.map(x => `<li><span><b>${esc(x.from)}:</b> ${esc(x.t)}</span></li>`).join('')}</ul>` : ''}</div>`};
+  },
+  card() {
+    const [name, words] = PLACES[card], all = trips(), trip = all[Math.floor((all.length - 1 - card)/PLACES.length)*PLACES.length + card];
+    return {title:name, sub:words, egg:false, panel:`<div class="card">${scene(card, trip)}</div>`, main:['Love it', () => go('home')], link:['All postcards', () => go('keep')]};
+  },
+  recap() {
+    const w = lastWeek(), all = w.flatMap(d => d.m), c = k => all.filter(x => x === k).length;
+    const best = w.reduce((a, d) => worn(d.m).length >= worn(a.m).length ? d : a, w[0] || {d:today(), m:[]}), on = worn(best.m);
+    const rows = [['breakfast','breakfast'],['lunch','lunch'],['dinner','dinner'],['gym','gym trip'],['walk','walk']].filter(([k]) => c(k)).map(([k, x]) => `<li>${say(c(k), x).replace('lunchs','lunches')}</li>`).join('');
+    return {title:'Your week', sub:`${say(w.length, 'good day')} last week.${on.length ? ` Best look: ${outfit(on.at(-1), best.d).name}.` : ''}`, on, date:best.d, pose:'dance', panel:`<ul class="rows">${rows}</ul>`, main:['Go me', () => go('home')]};
+  },
+  hug:() => ({title:`${s.pair?.partner?.name || 'Someone'} is proud of you!`, sub:'So am I. Look at me go.', pose:'dance', main:['Aww', () => go('home')], link:['Send one back', () => go('ours')]}),
+  note:() => ({title:'You got a note', sub:`From ${s.pair?.partner?.name || 'someone'}. I kept a copy in your keepsakes.`, mini:true, panel:`<div class="card note">${esc(letter)}</div>`, main:['Aww', () => go('home')]}),
+  sealed:() => ({title:'A sealed note!', sub:`From ${s.pair?.partner?.name || 'someone'}. Tap one thing you did today and it opens.`, main:['Okay', () => go('home')]}),
+  ours() {
+    if (s.pair?.partner) {
+      const p = s.pair.partner, now = p.day === today(), m = now ? p.items : [], mine = worn(entry()?.m || []), twin = worn(m).some(k => mine.includes(k));
+      return {title:`${p.name}'s egg`, sub:m.length ? `Today: ${m.map(k => NAMES[k].toLowerCase()).join(', ')}.${twin ? ' You two match!' : ''}` : 'Nothing yet today.', on:worn(m), date:today(), mini:true,
+        main:["Say I'm proud of you", () => send('hug')], link:back('more'), more:['Disconnect', () => go('leave')],
+        panel:'<form class="stack" id="noteform"><textarea id="words" rows="2" maxlength="280" placeholder="Write a little note" aria-label="A little note"></textarea><button class="plain">Seal and send note</button><p class="oops" id="oops" aria-live="polite"></p></form>'};
+    }
+    if (s.pair) return {title:s.pair.code.replace(/(.{4})/, '$1 '), sub:'Type this code on the other phone, under More fun, Our two eggs.', panel:'<p>It works once, for 24 hours. This screen changes when you are connected.</p>', link:back('more'), more:['Cancel code', leave]};
+    return {title:'Two eggs, one team', sub:"You will see each other's outfit and what you each tapped today. You can send notes too.", egg:false, link:back('more'),
+      panel:'<div class="stack"><label>Your first name<input id="myname" maxlength="20" autocomplete="given-name"></label><button class="big" type="button" data-pair="start">Get a code</button><label>Or type a code you were given<span class="ask"><input id="code" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="plain" type="button" data-pair="join">Connect</button></span></label><p class="oops" id="oops" aria-live="polite"></p></div>'};
+  },
+  leave:() => ({title:'Disconnect the eggs?', sub:'This also deletes unopened notes. You both keep your own days.', main:['Yes, disconnect', leave], link:['Keep us together', () => go('ours')]})
+};
+function scene(i, trip, small) {
+  const [, , sky, art] = PLACES[i];
+  return `<svg viewBox="0 0 320 200" ${small ? 'preserveAspectRatio="xMidYMid slice"' : ''} aria-hidden="true"><rect width="320" height="200" fill="${sky}"/>${art}<g transform="translate(18 88) scale(.36)">${eggArt(trip ? worn(trip.m) : [], trip ? trip.d : today()).replace(small ? /<g class="body">/ : '', small ? '<g>' : '')}</g></svg>`;
 }
 function draw() {
   seen = today();
-  const home = view === 'home', on = Object.keys(THINGS).filter(has), n = s.days.length;
-  $('tiles').hidden = !home;
-  $('needs').hidden = view !== 'needs';
-  $('past').hidden = view !== 'days';
-  $('egg').hidden = view === 'days';
-  $('main').hidden = view === 'days' || view === 'needs';
-  $('art').setAttribute('class', on.length ? 'worn' : 'bare');
-  $('wear').innerHTML = LAYERS.filter(has).map(k => outfit(k, seen).art).join('');
-  $('pals').innerHTML = on.map(k => `<g transform="translate(${THINGS[k].x})"><g class="${k === fresh ? 'pop' : ''}">${THINGS[k].pal}</g></g>`).join('');
+  const c = SCREENS[view](), home = view === 'home', on = c.on || worn(entry()?.m || []), date = c.date || seen;
+  $('title').setAttribute('aria-live', c.quiet ? 'off' : 'polite');
+  $('title').textContent = c.title;
+  $('sub').textContent = c.sub;
+  $('mail').hidden = !home || !nextMail();
+  $('egg').hidden = c.egg === false;
+  $('egg').className = c.mini ? 'mini' : '';
+  const cls = `${on.length ? 'worn' : 'bare'} ${c.pose || ''}`;
+  if ($('art').getAttribute('class') !== cls) $('art').setAttribute('class', cls);
+  $('wear').innerHTML = clothes(on, date);
+  $('pals').innerHTML = pals(on);
   fresh = '';
+  $('tiles').hidden = !home;
   for (const b of $('tiles').children) {
     const k = b.dataset.k, got = has(k);
     b.setAttribute('aria-pressed', got);
     b.innerHTML = `<svg viewBox="0 0 40 32" aria-hidden="true">${got ? '<path d="M10 16l7 7L31 8" fill="none" stroke="#3a1c0b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>' : GIFT}</svg>${THINGS[k].name}<small>${got ? outfit(k, seen).name : THINGS[k].how}</small>`;
   }
-  if (home) {
-    $('title').textContent = said || (on.length === 4 ? 'Fully dressed!' : on.length ? 'Looking good.' : 'I have nothing to wear!');
-    $('sub').textContent = !saved ? 'This browser is not saving. Turn off private browsing.' : on.length === 4 ? 'You did it all. Go relax.' : said && last ? THINGS[last].says : on.length ? 'That makes today a good day.' : 'Tap what you did. Get a surprise outfit.';
-    $('main').textContent = "I'm hungry, help!";
-    $('link').textContent = n ? `See my ${n} good day${n === 1 ? '' : 's'}` : 'See my days';
-  } else if (view === 'needs') {
-    $('title').textContent = 'I got you.';
-    $('sub').textContent = 'What do you need?';
-    $('link').textContent = 'Back';
-  } else if (view === 'idea') {
-    $('title').textContent = NEEDS[need].ideas[idea];
-    $('sub').textContent = NEEDS[need].why;
-    $('main').textContent = 'Sounds good';
-    $('link').textContent = 'Another idea';
-  } else {
-    $('link').textContent = 'Back';
-    drawDays();
+  $('panel').hidden = !c.panel;
+  if (panel !== (c.panel || '')) $('panel').innerHTML = panel = c.panel || '';   // untouched panels keep what is being typed
+  $('past').hidden = view !== 'days';
+  if (view === 'days') drawDays();
+  for (const k of ['main','link','more']) {
+    $(k).hidden = !c[k];
+    if (c[k]) { $(k).textContent = c[k][0]; $(k).onclick = c[k][1]; }
   }
 }
 function party() {
@@ -276,10 +511,10 @@ function party() {
 }
 function poke() { const a = $('art'); a.classList.remove('poke'); void a.getBoundingClientRect(); a.classList.add('poke'); }
 
-function go(v) { view = v; said = ''; draw(); scrollTo(0, 0); }
+function go(v) { view = v; said = ''; panel = null; draw(); scrollTo(0, 0); if (v === 'ours') sync(); }
 function suggest() {
-  const list = NEEDS[need].ideas;
-  let i; do i = Math.floor(Math.random()*list.length); while (i === idea);
+  const list = ideas();
+  let i; do i = Math.floor(Math.random()*list.length); while (i === idea && list.length > 1);
   idea = i; go('idea');
 }
 $('tiles').innerHTML = Object.keys(THINGS).map(k => `<button type="button" data-k="${k}"></button>`).join('');
@@ -303,16 +538,27 @@ $('tiles').onclick = e => {
     party();
     navigator.storage?.persist?.().catch(() => {});
   }
-  save(); draw(); poke();
+  save(); draw(); poke(); sync();
 };
-$('needs').innerHTML = Object.keys(NEEDS).map(k => `<button type="button">${k}</button>`).join('');
-$('needs').onclick = e => { const b = e.target.closest('button'); if (b) { need = b.textContent; idea = -1; suggest(); } };
-$('main').onclick = () => { if (view === 'idea') party(); go(view === 'home' ? 'needs' : 'home'); };
-$('link').onclick = () => {
-  if (view === 'idea') suggest();
-  else if (view === 'home') { picked = today(); month = local(picked); month.setDate(1); go('days'); }
-  else go('home');
+$('panel').onclick = e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  const d = b.dataset;
+  if (d.need) { need = d.need; idea = -1; suggest(); }
+  else if (d.go) go(d.go);
+  else if (d.card) { card = +d.card; go('card'); }
+  else if (d.pair) pair(d.pair);
+  else if (d.drop) { s.meals.splice(+d.drop, 1); save(); draw(); }
 };
+$('panel').onsubmit = e => {
+  e.preventDefault();
+  if (e.target.id === 'noteform') send('note');
+  else {
+    const m = $('meal').value.trim();
+    if (m) { (s.meals ||= []).push(m); save(); draw(); $('meal')?.focus(); }
+  }
+};
+$('mail').onclick = openMail;
 $('egg').onclick = () => { if (view === 'home') { said = POKES[++line % POKES.length]; last = ''; draw(); } poke(); };
 const turn = n => { month = new Date(month.getFullYear(), month.getMonth() + n, 1); draw(); };
 $('prev').onclick = () => turn(-1);
@@ -321,10 +567,13 @@ $('cal').onclick = e => {
   const b = e.target.closest('button');
   if (b) { picked = b.dataset.k; draw(); $('cal').querySelector('.sel').focus({preventScroll:true}); }
 };
-const newDay = () => { if (!document.hidden && seen !== today()) go('home'); };
-document.addEventListener('visibilitychange', newDay);
-setInterval(newDay, 30000);
-draw();
+const typing = () => /INPUT|TEXTAREA/.test(document.activeElement?.tagName);
+const newDay = () => { if (document.hidden) return; if (seen !== today() && !typing() && view !== 'walk') go('home'); };
+document.addEventListener('visibilitychange', () => { newDay(); checkWalk(); sync(); });
+setInterval(() => { newDay(); sync(); }, 30000);
+setInterval(checkWalk, 1000);
+setInterval(() => { if (view === 'ours' && s.pair?.code) sync(); }, 4000);   // waiting for the other phone
+draw(); checkWalk(); sync();
 }
 </script>
 </body>
