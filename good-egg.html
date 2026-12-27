@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Good egg</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#ffc91f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Good egg">
+<link rel="apple-touch-icon" href="good-egg-icon.png">
+<link rel="icon" href="good-egg-icon.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;700&family=Lilita+One&display=swap">
+<style>
+:root{color-scheme:light;--yolk:#ffc91f;--ink:#3a1c0b;--red:#d92c1a;--white:#fffdf6}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--yolk);color:var(--ink);font:500 17px/1.4 Figtree,system-ui,sans-serif;overflow-x:clip}
+main{min-height:100%;max-width:460px;margin:auto;display:flex;flex-direction:column;justify-content:space-evenly;gap:12px;text-align:center;
+  padding:max(16px,env(safe-area-inset-top)) 20px max(18px,env(safe-area-inset-bottom))}
+h1{font:400 clamp(34px,10.5vw,46px)/1.02 "Lilita One",Figtree,sans-serif;margin:0 0 8px;text-wrap:balance}
+p{margin:0;text-wrap:balance}
+button{font:700 17px/1.2 Figtree,system-ui,sans-serif;color:inherit;border:0;background:none;cursor:pointer;min-height:44px;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radius:16px}
+[hidden]{display:none!important}
+#egg{display:block;width:100%;padding:0;border-radius:40px;-webkit-tap-highlight-color:transparent}
+#egg svg{display:block;width:100%;height:min(41vh,350px);overflow:visible}
+#say{min-height:24px;font-weight:700}
+.big{width:100%;min-height:68px;padding:14px 20px;border-radius:22px;background:var(--red);color:#fff;font:400 25px/1.1 "Lilita One",Figtree,sans-serif;box-shadow:0 6px 0 #8f1509}
+.big:active{transform:translateY(5px);box-shadow:0 1px 0 #8f1509}
+.link{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px;padding:8px 14px}
+#offer{background:var(--white);border-radius:24px;padding:18px}
+#offer p{margin-bottom:12px}
+#dots{display:flex;justify-content:center;gap:9px;margin-bottom:6px}
+#dots i{width:27px;height:32px;border-radius:50% 50% 48% 48%/60% 60% 40% 40%;background:#eaa900}
+#dots i.on{background:radial-gradient(circle at 50% 60%,#ff9d00 0 32%,var(--white) 35%)}
+.sleep .open,.awake .shut{display:none}
+#body{transform-origin:180px 270px}
+.sleep #body{animation:breathe 3.4s ease-in-out infinite}
+.poke #body{animation:jig .5s}
+@keyframes breathe{50%{transform:scale(1.025,.975)}}
+@keyframes jig{25%{transform:rotate(-7deg) scale(1.05,.94)}60%{transform:rotate(6deg) scale(.96,1.06)}}
+.bit{position:fixed;left:50%;top:32%;width:12px;height:17px;pointer-events:none;border-radius:3px;animation:fly 1.3s cubic-bezier(.15,.7,.5,1) forwards}
+@keyframes fly{to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}.bit{display:none}}
+</style>
+</head>
+<body>
+<main>
+  <button id="egg" type="button" aria-label="Poke the egg">
+    <svg id="art" class="sleep" viewBox="0 0 360 300" aria-hidden="true">
+      <ellipse cx="180" cy="277" rx="150" ry="14" fill="#e2a300"/>
+      <g id="body">
+        <path d="M61 118C80 55 126 73 163 43c42-34 94-14 105 25 9 32 58 39 68 86 11 53-29 69-49 95-26 33-62 13-99 24-44 13-91 9-108-27-13-28-54-35-51-73 2-24 24-34 32-55Z" fill="#fffdf6"/>
+        <path d="M31 187c12 27 40 35 49 59 17 36 64 40 108 27 37-11 73 9 99-24 17-22 48-38 50-75-15 26-41 34-61 52-26 24-61 12-98 20-48 11-83 4-101-20-12-17-35-22-46-39Z" fill="#f1e4c8"/>
+        <circle cx="178" cy="153" r="78" fill="#ff9d00"/>
+        <path d="M100 153a78 78 0 0 0 156 0c-14 34-42 50-78 50s-64-16-78-50Z" fill="#ee8000"/>
+        <path d="M121 118c7-15 18-24 33-29" stroke="#ffdc8a" stroke-width="9" stroke-linecap="round" fill="none"/>
+        <g fill="none" stroke="#3a1c0b" stroke-width="6" stroke-linecap="round">
+          <g class="shut"><path d="M138 151q11 10 22 0M196 151q11 10 22 0"/><ellipse cx="178" cy="178" rx="7" ry="8" fill="#3a1c0b" stroke="none"/></g>
+          <g class="open"><path d="M154 171q24 32 48 0Z" fill="#8f1509" stroke-linejoin="round"/></g>
+        </g>
+        <g class="open"><circle cx="149" cy="148" r="10" fill="#3a1c0b"/><circle cx="207" cy="148" r="10" fill="#3a1c0b"/><circle cx="152" cy="144" r="3.5" fill="#fff"/><circle cx="210" cy="144" r="3.5" fill="#fff"/></g>
+        <circle cx="128" cy="173" r="10" fill="#ff6b3d"/><circle cx="228" cy="173" r="10" fill="#ff6b3d"/>
+        <g id="wear"></g>
+      </g>
+      <g class="shut" fill="#3a1c0b" font-family="Lilita One,sans-serif"><text x="262" y="66" font-size="32">z</text><text x="284" y="40" font-size="24">z</text></g>
+      <g id="pal"></g>
+    </svg>
+  </button>
+  <p id="say" aria-live="polite"></p>
+  <div><h1 id="rule"></h1><p id="why"></p></div>
+  <div id="todo">
+    <button id="did" class="big" type="button">Did it!</button>
+    <button id="pick" class="link" type="button"></button>
+  </div>
+  <div id="offer" hidden>
+    <p id="offerText"></p>
+    <button id="yes" class="big" type="button">Sure, one more</button>
+    <button id="later" class="link" type="button">Not yet</button>
+  </div>
+  <div><div id="dots" role="img"></div><p id="count"></p><button id="undo" class="link" type="button" hidden>Oops, undo</button></div>
+</main>
+<script>
+{
+const $ = id => document.getElementById(id);
+const NEED = 7, KEY = 'good-egg';
+
+// One rule shows at a time. The next is offered after 7 done days.
+const RULES = [
+  {rule:'Real food before chips', why:'Chips are still allowed. They just go second.', ask:'What should I eat?', pal:'chips',
+   ideas:['Two boiled eggs and a banana','Greek yogurt with berries','Eggs on toast','Cottage cheese and fruit','Oatmeal made with milk','Turkey and cheese in a wrap','Peanut butter banana toast']},
+  {rule:'Water before coffee', why:'One glass, right after you wake up.', ask:'Make it easier', pal:'glass',
+   ideas:['Leave a full glass by the bed tonight','Add ice and lemon','Drink it while the coffee brews','Fill your gym bottle and start there']},
+  {rule:'Walk for 10 minutes', why:'After any meal. Slow counts.', ask:'Make it easier', pal:'shoe',
+   ideas:['Walk for three songs','Call someone and wander','Five minutes out, five minutes back','Park a little farther away']},
+  {rule:'One veggie at dinner', why:'Any veggie. Frozen counts.', ask:'Which veggie?', pal:'broccoli',
+   ideas:['Microwave a bag of broccoli','Baby carrots, straight from the bag','Cucumber with salt and lemon','A handful of spinach in anything','Frozen green beans with garlic']}
+];
+const PALS = {
+  chips:'<path d="M266 190l72-8 9 88-72 9Z" fill="#d92c1a"/><path d="M322 184l16-2 9 88-16 2Z" fill="#a81b0c"/><path d="M265 190l73-8 1 10-73 8ZM274 270l73-8 1 9-73 8Z" fill="#fffdf6"/><path d="M284 212l40 0-17 31Z" fill="#ffc91f"/><g fill="#3a1c0b"><circle cx="300" cy="219" r="3"/><circle cx="312" cy="219" r="3"/></g>',
+  glass:'<path d="M278 186h62l-8 92h-46Z" fill="#fffdf6"/><path d="M282 207h54l-6 66h-42Z" fill="#36a9e1"/><path d="M318 207h18l-6 66h-14Z" fill="#1c86bd"/><path d="M311 218l9-50 14-7" fill="none" stroke="#d92c1a" stroke-width="6"/>',
+  shoe:'<path d="M250 224c18 8 28 0 34-10l42 28c17 5 25 11 23 26H250Z" fill="#d92c1a"/><path d="M246 262h105v7q0 9-9 9h-87q-9 0-9-9Z" fill="#fffdf6"/><path d="M287 230l12-9M299 238l12-9M311 246l12-9" stroke="#fffdf6" stroke-width="5" stroke-linecap="round"/>',
+  broccoli:'<path d="M297 226h26l4 51h-32Z" fill="#9ccc4a"/><g fill="#3f8f2f"><circle cx="286" cy="216" r="21"/><circle cx="334" cy="216" r="21"/><circle cx="310" cy="198" r="26"/><circle cx="310" cy="222" r="19"/></g><g fill="#5fb145"><circle cx="302" cy="191" r="10"/><circle cx="281" cy="210" r="7"/></g>'
+};
+const WEAR = [
+  ['sunglasses','<path d="M122 134h112v8q-2 26-27 26-21 0-24-24h-10q-3 24-24 24-25 0-27-26Z" fill="#3a1c0b"/><path d="M132 141l14 0-9 13ZM192 141l14 0-9 13Z" fill="#fff"/>'],
+  ['gym headband','<path d="M106 122q72-32 144 0l5 21q-77-33-154 0Z" fill="#d92c1a"/><path d="M104 131q74-32 148 0" stroke="#fffdf6" stroke-width="5" fill="none"/>'],
+  ['very serious mustache','<path d="M178 166c-12-10-30-6-36 6-5 8-14 8-19 3 4 20 40 23 55 6 15 17 51 14 55-6-5 5-14 5-19-3-6-12-24-16-36-6Z" fill="#3a1c0b"/>'],
+  ['cowboy hat','<path d="M130 88c4-50 22-62 48-50 26-12 44 0 48 50Z" fill="#a4561f"/><path d="M129 76h98l3 15H126Z" fill="#d92c1a"/><path d="M88 80c30 20 150 20 180 0 0 28-40 38-90 38s-90-10-90-38Z" fill="#7d3c12"/>'],
+  ['bow tie','<path d="M178 232l-44-22v44ZM178 232l44-22v44Z" fill="#d92c1a" stroke="#d92c1a" stroke-width="6" stroke-linejoin="round"/><circle cx="178" cy="232" r="11" fill="#8f1509"/>'],
+  ['chef hat','<path d="M130 62c-32-8-24-48 8-42 12-26 68-26 80 0 32-6 40 34 8 42l-4 40h-88Z" fill="#fff" stroke="#dfcfa9" stroke-width="4"/><path d="M133 86q45-9 90 0" stroke="#dfcfa9" stroke-width="5" fill="none"/>'],
+  ['crown','<path d="M122 101l-9-63 34 26 31-42 31 42 34-26-9 63q-56-15-112 0Z" fill="#d92c1a"/><g fill="#fffdf6"><circle cx="113" cy="37" r="7"/><circle cx="178" cy="21" r="8"/><circle cx="243" cy="37" r="7"/><circle cx="178" cy="78" r="8"/></g>']
+];
+const SLEEPY = ['Zzz. Wake me when you did it.','Five more minutes.','Is it breakfast yet?'];
+const HAPPY = ['Look at us.','Hehehe, that tickles.','That is all for today. Really.','Go have a good day.'];
+
+let s = {days:[], rule:0, snooze:''}, saved = true, idea = -1, line = 0, seen;
+try {
+  const x = JSON.parse(localStorage.getItem(KEY));
+  if (x && Array.isArray(x.days) && RULES[x.rule]) s = x;
+} catch { saved = false; }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { saved = false; } };
+const today = () => { const d = new Date(); return [d.getFullYear(), d.getMonth()+1, d.getDate()].map(n => String(n).padStart(2,'0')).join('-'); };
+const entry = () => s.days.find(d => d.d === today());
+
+function draw() {
+  seen = today();
+  const e = entry(), done = !!e, r = RULES[s.rule];
+  const n = s.days.filter(d => d.r === s.rule).length, fresh = done && e.r !== s.rule;
+  const offer = done && !fresh && n >= NEED && !!RULES[s.rule+1] && s.snooze !== seen;
+  const outfit = WEAR[(s.days.length - 1 + WEAR.length) % WEAR.length];
+  $('art').setAttribute('class', done ? 'awake' : 'sleep');
+  $('wear').innerHTML = done ? outfit[1] : '';
+  $('pal').innerHTML = PALS[(done ? RULES[e.r] : r).pal];
+  $('say').textContent = done ? `You unlocked: ${outfit[0]}` : SLEEPY[0];
+  $('rule').textContent = done ? 'Done for today!' : r.rule;
+  $('why').textContent = fresh ? `Tomorrow: ${r.rule.toLowerCase()}.` : done ? 'Nothing else to do. New outfit tomorrow.' : r.why;
+  $('todo').hidden = done;
+  $('pick').textContent = r.ask;
+  $('offer').hidden = !offer;
+  if (offer) $('offerText').textContent = `${n} days of "${r.rule.toLowerCase()}". That one is yours now. Ready for another small one?`;
+  const k = Math.min(n, NEED);
+  $('dots').innerHTML = Array.from({length:NEED}, (_, i) => `<i class="${i < k ? 'on' : ''}"></i>`).join('');
+  $('dots').setAttribute('aria-label', `${k} of ${NEED} eggs collected`);
+  $('count').textContent = !saved ? 'This browser is not saving. Turn off private browsing.' : n ? `${n} good ${n === 1 ? 'day' : 'days'}. Missed days never take eggs away.` : 'Your first egg is waiting.';
+  $('undo').hidden = !done;
+}
+function party() {
+  const colors = ['#d92c1a','#fffdf6','#ff9d00','#36a9e1','#3a1c0b'];
+  for (let i = 0; i < 36; i++) {
+    const b = document.createElement('i');
+    b.className = 'bit';
+    b.style.cssText = `background:${colors[i % 5]};--x:${Math.random()*360-180}px;--y:${Math.random()*460-170}px;--r:${Math.random()*900}deg`;
+    document.body.append(b);
+    setTimeout(() => b.remove(), 1400);
+  }
+}
+function poke() { const a = $('art'); a.classList.remove('poke'); void a.getBoundingClientRect(); a.classList.add('poke'); }
+
+$('did').onclick = () => {
+  if (!entry()) { s.days.push({d:today(), r:s.rule}); save(); }
+  draw(); poke(); party();
+  navigator.storage?.persist?.().catch(() => {});
+  $('egg').focus({preventScroll:true});
+};
+$('undo').onclick = () => {
+  const e = entry();
+  if (e) { s.rule = e.r; s.days = s.days.filter(d => d !== e); save(); }
+  draw();
+};
+$('pick').onclick = () => {
+  const list = RULES[s.rule].ideas;
+  let i; do i = Math.floor(Math.random()*list.length); while (i === idea);
+  idea = i;
+  $('why').textContent = list[i] + '.';
+  $('pick').textContent = 'Something else';
+};
+$('yes').onclick = () => { s.rule++; save(); idea = -1; draw(); };
+$('later').onclick = () => { s.snooze = today(); save(); draw(); };
+$('egg').onclick = () => { const l = entry() ? HAPPY : SLEEPY; $('say').textContent = l[++line % l.length]; poke(); };
+const newDay = () => { if (!document.hidden && seen !== today()) { idea = -1; draw(); } };
+document.addEventListener('visibilitychange', newDay);
+setInterval(newDay, 30000);
+draw();
+}
+</script>
+</body>
+</html>
