@@ -34,7 +34,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radi
 .big{width:100%;min-height:62px;padding:12px 20px;border-radius:22px;background:var(--red);color:#fff;font:400 23px/1.1 "Lilita One",Figtree,sans-serif;box-shadow:0 6px 0 #8f1509}
 .big:active{transform:translateY(5px);box-shadow:0 1px 0 #8f1509}
 .links{display:flex;justify-content:center;gap:6px;margin-top:10px}
-.links .link{margin:0}
+.links .link{margin:0;padding:8px 11px}
 .link{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px;padding:8px 14px;margin-top:10px}
 #tiles,.pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 #tiles button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:104px;padding:8px;border-radius:20px;background:var(--white);font-size:19px}
@@ -96,7 +96,7 @@ a.big{display:grid;place-items:center;text-decoration:none}
 </head>
 <body>
 <main>
-  <button id="mail" type="button" hidden><svg viewBox="0 0 28 22" aria-hidden="true"><rect x="1" y="1" width="26" height="20" rx="3" fill="#d92c1a"/><path d="M2 3l12 10L26 3" fill="none" stroke="#fffdf6" stroke-width="2.5" stroke-linejoin="round"/></svg>You got mail</button>
+  <button id="mail" type="button" hidden><svg viewBox="0 0 28 22" aria-hidden="true"><rect x="1" y="1" width="26" height="20" rx="3" fill="#d92c1a"/><path d="M2 3l12 10L26 3" fill="none" stroke="#fffdf6" stroke-width="2.5" stroke-linejoin="round"/></svg><span id="mailtext">You got mail</span></button>
   <button id="egg" type="button" aria-label="Poke the egg">
     <svg id="art" class="bare" viewBox="-50 0 460 300" aria-hidden="true">
       <ellipse cx="180" cy="277" rx="150" ry="14" fill="#e2a300"/>
@@ -126,7 +126,7 @@ a.big{display:grid;place-items:center;text-decoration:none}
   </div>
   <div>
     <button id="main" class="big" type="button"></button>
-    <div class="links"><button id="link" class="link" type="button"></button><button id="more" class="link" type="button"></button></div>
+    <div class="links"><button id="link" class="link" type="button"></button><button id="more" class="link" type="button"></button><button id="extra" class="link" type="button"></button></div>
   </div>
 </main>
 <script>
@@ -222,7 +222,7 @@ const NEEDS = {
   'Fast food':{why:'Go for it. Just make this the order.', ideas:['Burger and a water','Grilled chicken sandwich','Burrito bowl','Two tacos, skip the soda']},
   'I skipped a meal':{why:'No big deal. Eat this now.', ideas:['Turkey and cheese wrap','Two eggs on toast','Yogurt, fruit and nuts','Leftovers, right now']}
 };
-// One postcard per good day, in this order. It arrives the next morning.
+// One postcard per good day, in this order. It arrives with the first tap of the day.
 const hill = c => `<path d="M0 150q80-26 160 0t160-6v56H0Z" fill="${c}"/>`;
 const PLACES = [
   ['Paris','I asked for a croissant. They looked nervous.','#ffb3c7',hill('#6fae4f')+'<path d="M222 26l9 0 8 62 22 72h-17q-18-34-36 0h-17l22-72Z" fill="#5c4a6e"/><path d="M208 92h36M200 122h52" stroke="#ffb3c7" stroke-width="5"/>'],
@@ -272,26 +272,19 @@ const note = d => { let e = entry(); if (!e) s.days.push(e = {d:today(), m:[]});
 
 // ---- Mail: hugs, notes, postcards and the weekly recap all come through one envelope.
 const sorted = () => [...s.days].sort((a, b) => a.d < b.d ? -1 : 1);
-const trips = () => sorted().filter(d => d.d < today());
+const trips = sorted;   // every good day is a trip, today included
 const shift = (k, n) => { const d = local(k); d.setDate(d.getDate() + n); return iso(d.getFullYear(), d.getMonth(), d.getDate()); };
 const monday = () => shift(today(), -((local(today()).getDay() + 6) % 7));
 const lastWeek = () => { const m = monday(), a = shift(m, -7); return sorted().filter(d => d.d >= a && d.d < m); };
-function nextMail() {
-  const box = s.pair?.partner ? s.pair.mail || [] : [], n = box.find(x => x.kind === 'note'), trip = trips().at(-1);
-  const hug = box.find(x => x.kind === 'hug');
-  if (hug) return {kind:'hug', id:hug.id};
-  if (n && entry() && s.noteDay !== today()) return {kind:'note', id:n.id};
-  if (trip && s.card !== trip.d) return {kind:'card', d:trip.d};
-  if (lastWeek().length && s.recap !== monday()) return {kind:'recap'};
-  if (n && !entry()) return {kind:'sealed'};
-  return null;
+function allMail() {
+  const box = s.pair?.partner ? s.pair.mail || [] : [], trip = trips().at(-1);
+  return [...box, ...(trip && s.card !== trip.d ? [{kind:'card', d:trip.d}] : []), ...(lastWeek().length && s.recap !== monday() ? [{kind:'recap'}] : [])];
 }
 async function openMail() {
-  const m = nextMail();
+  const m = allMail()[0];
   if (!m || busy) return;
   if (m.kind === 'card') { s.card = m.d; card = (trips().length - 1) % PLACES.length; save(); go('card'); }
   else if (m.kind === 'recap') { s.recap = monday(); save(); go('recap'); party(); }
-  else if (m.kind === 'sealed') go('sealed');
   else {
     busy = true;
     try {
@@ -300,7 +293,7 @@ async function openMail() {
       if (r.error) { save(); draw(); }
       else if (m.kind === 'hug') { save(); go('hug'); party(); }
       else {
-        letter = r.body; s.noteDay = today();
+        letter = r.body;
         (s.notes ||= []).push({d:today(), t:r.body, from:s.pair.partner.name});
         save(); go('note'); party();
       }
@@ -358,7 +351,7 @@ async function send(kind) {
   busy = true;
   try {
     const r = await rpc('send', {kind, body});
-    $('oops').textContent = r.error === 'full' ? 'That mailbox is full. Wait until some get opened.' : r.error ? 'That did not send. Try again.' : kind === 'note' ? 'Sealed and sent!' : 'Sent! That egg is about to dance.';
+    $('oops').textContent = r.error === 'full' ? 'That mailbox is full. Wait until some get opened.' : r.error ? 'That did not send. Try again.' : kind === 'note' ? 'Sent! It is in the mail.' : 'Sent! That egg is about to dance.';
     if (!r.error) { if (kind === 'note') $('words').value = ''; party(); }
   } catch { $('oops').textContent = 'No connection. It was not sent.'; }
   busy = false;
@@ -410,13 +403,14 @@ function drawDays() {
 const back = (to = 'home') => ['Back', () => go(to)];
 const SCREENS = {
   home() {
-    const m = entry()?.m || [], on = worn(m), n = s.days.length;
+    const m = entry()?.m || [], on = worn(m);
     return {
       title:said || (on.length === 4 ? 'Fully dressed!' : on.length ? 'Looking good.' : 'I have nothing to wear!'),
       sub:!saved ? 'This browser is not saving. Turn off private browsing.' : on.length === 4 ? 'You did it all. Go relax.' : said && last ? THINGS[last].says : m.length ? 'That makes today a good day.' : 'Tap what you did. Get a surprise outfit.',
       main:["I'm hungry, help!", () => go('needs')],
-      link:[n ? `My ${say(n, 'good day')}` : 'My days', () => { picked = today(); month = local(picked); month.setDate(1); go('days'); }],
-      more:['More fun', () => go('more')]
+      link:['My days', () => { picked = today(); month = local(picked); month.setDate(1); go('days'); }],
+      more:['Postcards', () => go('keep')],
+      extra:['More fun', () => go('more')]
     };
   },
   needs:() => ({title:'I got you.', sub:'What do you need?', link:back(),
@@ -424,7 +418,7 @@ const SCREENS = {
   idea:() => ({title:ideas()[idea], sub:NEEDS[need].why, main:['Sounds good', () => { go('home'); party(); }], link:['Another idea', suggest]}),
   days:() => ({title:'My days', sub:'Every egg is a good day. Tap one to see the outfit.', egg:false, link:back()}),
   more:() => ({title:'More fun', sub:'Only if you feel like it.', mini:true, link:back(),
-    panel:`<div class="pick">${[['walk','Walk the egg'],['ours','Our two eggs'],['meals','My go-to meals'],['remind','Meal reminders'],['keep','My keepsakes']].map(([k, w]) => `<button type="button" data-go="${k}">${w}</button>`).join('')}</div>`}),
+    panel:`<div class="pick">${[['walk','Walk the egg'],['ours','Our two eggs'],['meals','My go-to meals'],['remind','Meal reminders']].map(([k, w]) => `<button type="button" data-go="${k}">${w}</button>`).join('')}</div>`}),
   walk() {
     if (!s.walk) return {title:'Walk the egg', sub:'Ten easy minutes. Right after a meal is perfect.', main:['Start walking', () => { s.walk = Date.now() + WALK; save(); draw(); }], link:back('more')};
     const left = Math.max(0, s.walk - Date.now()), sec = Math.ceil(left/1000), done = 1 - left/WALK;
@@ -439,8 +433,8 @@ const SCREENS = {
     panel:'<div class="stack"><a class="big" href="good-egg-reminders.ics">Add to my calendar</a><p>Change the times in your calendar app. If nothing opens, three phone alarms work too.</p></div>'}),
   keep() {
     const n = Math.min(trips().length, PLACES.length), notes = [...(s.notes || [])].reverse();
-    return {title:'My keepsakes', sub:`${n} of ${PLACES.length} postcards. A new one comes after each good day.`, egg:false, link:back('more'),
-      panel:`<div class="stack"><div id="album">${PLACES.map((p, i) => i < n ? `<button type="button" data-card="${i}" aria-label="${p[0]}">${scene(i, null, true)}</button>` : '<button type="button" disabled aria-label="Not found yet">?</button>').join('')}</div>${notes.length ? `<ul class="rows">${notes.map(x => `<li><span><b>${esc(x.from)}:</b> ${esc(x.t)}</span></li>`).join('')}</ul>` : ''}</div>`};
+    return {title:'My postcards', sub:n ? `${n} of ${PLACES.length} found. Tap one to open it.` : 'Do one thing today and the first one arrives.', egg:false, link:back(),
+      panel:`<div class="stack"><div id="album">${PLACES.map((p, i) => i < n ? `<button type="button" data-card="${i}" aria-label="${p[0]}">${scene(i, null, true)}</button>` : '<button type="button" disabled aria-label="Not found yet">?</button>').join('')}</div>${notes.length ? `<b>My notes</b><ul class="rows">${notes.map(x => `<li><span><b>${esc(x.from)}:</b> ${esc(x.t)}</span></li>`).join('')}</ul>` : ''}</div>`};
   },
   card() {
     const [name, words] = PLACES[card], all = trips(), trip = all[Math.floor((all.length - 1 - card)/PLACES.length)*PLACES.length + card];
@@ -453,20 +447,19 @@ const SCREENS = {
     return {title:'Your week', sub:`${say(w.length, 'good day')} last week.${on.length ? ` Best look: ${outfit(on.at(-1), best.d).name}.` : ''}`, on, date:best.d, pose:'dance', panel:`<ul class="rows">${rows}</ul>`, main:['Go me', () => go('home')]};
   },
   hug:() => ({title:`${s.pair?.partner?.name || 'Someone'} is proud of you!`, sub:'So am I. Look at me go.', pose:'dance', main:['Aww', () => go('home')], link:['Send one back', () => go('ours')]}),
-  note:() => ({title:'You got a note', sub:`From ${s.pair?.partner?.name || 'someone'}. I kept a copy in your keepsakes.`, mini:true, panel:`<div class="card note">${esc(letter)}</div>`, main:['Aww', () => go('home')]}),
-  sealed:() => ({title:'A sealed note!', sub:`From ${s.pair?.partner?.name || 'someone'}. Tap one thing you did today and it opens.`, main:['Okay', () => go('home')]}),
+  note:() => ({title:'You got a note', sub:`From ${s.pair?.partner?.name || 'someone'}. I saved it with your postcards.`, mini:true, panel:`<div class="card note">${esc(letter)}</div>`, main:['Aww', () => go('home')]}),
   ours() {
     if (s.pair?.partner) {
       const p = s.pair.partner, now = p.day === today(), m = now ? p.items : [], mine = worn(entry()?.m || []), twin = worn(m).some(k => mine.includes(k));
       return {title:`${p.name}'s egg`, sub:m.length ? `Today: ${m.map(k => NAMES[k].toLowerCase()).join(', ')}.${twin ? ' You two match!' : ''}` : 'Nothing yet today.', on:worn(m), date:today(), mini:true,
         main:["Say I'm proud of you", () => send('hug')], link:back('more'), more:['Disconnect', () => go('leave')],
-        panel:'<form class="stack" id="noteform"><textarea id="words" rows="2" maxlength="280" placeholder="Write a little note" aria-label="A little note"></textarea><button class="plain">Seal and send note</button><p class="oops" id="oops" aria-live="polite"></p></form>'};
+        panel:'<form class="stack" id="noteform"><textarea id="words" rows="2" maxlength="280" placeholder="Write a little note" aria-label="A little note"></textarea><button class="plain">Send note</button><p class="oops" id="oops" aria-live="polite"></p></form>'};
     }
     if (s.pair) return {title:s.pair.code.replace(/(.{4})/, '$1 '), sub:'Type this code on the other phone, under More fun, Our two eggs.', panel:'<p>It works once, for 24 hours. This screen changes when you are connected.</p>', link:back('more'), more:['Cancel code', leave]};
     return {title:'Two eggs, one team', sub:"You will see each other's outfit and what you each tapped today. You can send notes too.", egg:false, link:back('more'),
       panel:'<div class="stack"><label>Your first name<input id="myname" maxlength="20" autocomplete="given-name"></label><button class="big" type="button" data-pair="start">Get a code</button><label>Or type a code you were given<span class="ask"><input id="code" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="plain" type="button" data-pair="join">Connect</button></span></label><p class="oops" id="oops" aria-live="polite"></p></div>'};
   },
-  leave:() => ({title:'Disconnect the eggs?', sub:'This also deletes unopened notes. You both keep your own days.', main:['Yes, disconnect', leave], link:['Keep us together', () => go('ours')]})
+  leave:() => ({title:'Disconnect the eggs?', sub:'This also deletes notes that were not opened yet. You both keep your own days.', main:['Yes, disconnect', leave], link:['Keep us together', () => go('ours')]})
 };
 function scene(i, trip, small) {
   const [, , sky, art] = PLACES[i];
@@ -478,7 +471,9 @@ function draw() {
   $('title').setAttribute('aria-live', c.quiet ? 'off' : 'polite');
   $('title').textContent = c.title;
   $('sub').textContent = c.sub;
-  $('mail').hidden = !home || !nextMail();
+  const mail = home ? allMail().length : 0;
+  $('mail').hidden = !mail;
+  $('mailtext').textContent = mail > 1 ? `${mail} letters` : 'You got mail';
   $('egg').hidden = c.egg === false;
   $('egg').className = c.mini ? 'mini' : '';
   const cls = `${on.length ? 'worn' : 'bare'} ${c.pose || ''}`;
@@ -496,7 +491,7 @@ function draw() {
   if (panel !== (c.panel || '')) $('panel').innerHTML = panel = c.panel || '';   // untouched panels keep what is being typed
   $('past').hidden = view !== 'days';
   if (view === 'days') drawDays();
-  for (const k of ['main','link','more']) {
+  for (const k of ['main','link','more','extra']) {
     $(k).hidden = !c[k];
     if (c[k]) { $(k).textContent = c[k][0]; $(k).onclick = c[k][1]; }
   }
