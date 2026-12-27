@@ -31,8 +31,12 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radi
 .big{width:100%;min-height:68px;padding:14px 20px;border-radius:22px;background:var(--red);color:#fff;font:400 25px/1.1 "Lilita One",Figtree,sans-serif;box-shadow:0 6px 0 #8f1509}
 .big:active{transform:translateY(5px);box-shadow:0 1px 0 #8f1509}
 .link{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px;padding:8px 14px}
-#extras,#cravings{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-#extras{grid-template-columns:3fr 2fr}
+#cravings{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#extras button{width:100%}
+#tabs{display:flex;gap:4px;background:#eaa900;border-radius:18px;padding:4px}
+#tabs button{flex:1 1 auto;padding:0 5px;border-radius:14px;font-size:15px}
+#tabs [aria-pressed=true]{background:var(--white)}
+#tabs .got::after{content:"";display:inline-block;width:6px;height:11px;margin:0 2px 1px 6px;border:solid var(--red);border-width:0 3px 3px 0;transform:rotate(42deg)}
 #extras button,#cravings button{background:var(--white);border-radius:16px;padding:10px 8px;font-size:16px}
 #cravings button{min-height:62px;font-size:18px}
 #past{background:var(--white);border-radius:24px;padding:12px}
@@ -57,12 +61,13 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radi
 @keyframes jig{25%{transform:rotate(-7deg) scale(1.05,.94)}60%{transform:rotate(6deg) scale(.96,1.06)}}
 .bit{position:fixed;left:50%;top:32%;width:12px;height:17px;pointer-events:none;border-radius:3px;animation:fly 1.3s cubic-bezier(.15,.7,.5,1) forwards}
 @keyframes fly{to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
-@media(max-height:720px){#egg svg{height:31vh}main{gap:8px}}
+@media(max-height:720px){#egg svg{height:27vh}main{gap:6px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}.bit{display:none}}
 </style>
 </head>
 <body>
 <main>
+  <div id="tabs" role="group" aria-label="Choose a meal or the gym"></div>
   <button id="egg" type="button" aria-label="Poke the egg">
     <svg id="art" class="sleep" viewBox="0 0 360 300" aria-hidden="true">
       <ellipse cx="180" cy="277" rx="150" ry="14" fill="#e2a300"/>
@@ -99,7 +104,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radi
     <button id="undo" class="link" type="button">Oops, undo</button>
     <button id="back" class="link" type="button">Back</button>
   </div>
-  <div id="extras"><button id="crave" type="button">I'm craving something</button><button id="gym" type="button">Gym today</button></div>
+  <div id="extras"><button id="crave" type="button">I'm craving something</button></div>
   <div id="score"><div id="dots" role="img"></div><p id="count"></p><button id="days" class="link" type="button">See my days</button></div>
 </main>
 <script>
@@ -144,7 +149,7 @@ const SLEEPY = ['Zzz. Wake me when you did it.','Five more minutes.','Is it food
 const HAPPY = ['Look at us.','Hehehe, that tickles.','That is all for now. Really.','Go have a good day.'];
 
 let s = {days:[]}, saved = true, idea = -1, line = 0, seen;
-let view = 'home', craving = '', tip = '', month, picked;   // view: home, gym, crave, snackDone or days
+let view = 'home', craving = '', tip = '', month, picked, chosen = '';   // view: home, crave, snackDone or days
 try {
   const x = JSON.parse(localStorage.getItem(KEY));
   if (x && Array.isArray(x.days)) s = x;
@@ -157,7 +162,7 @@ const meal = () => { const h = new Date().getHours(); return h < 4 || h >= 16 ? 
 const stamp = () => today() + meal();
 const entry = () => s.days.find(d => d.d === today());
 const has = k => !!entry()?.m.includes(k);
-const current = () => view === 'gym' ? 'gym' : view === 'home' ? meal() : 'snack';
+const current = () => view === 'home' ? chosen || meal() : 'snack';   // chosen: a tab he tapped, until the next meal time
 
 const iso = (y, m, d) => `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
 const local = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m-1, d); };
@@ -187,6 +192,13 @@ function draw() {
   seen = stamp();
   const past = view === 'days';
   $('past').hidden = !past;
+  $('tabs').hidden = view !== 'home';
+  for (const b of $('tabs').children) {
+    const on = b.dataset.k === current(), got = has(b.dataset.k);
+    b.setAttribute('aria-pressed', on);
+    b.className = got ? 'got' : '';
+    b.setAttribute('aria-label', NAMES[b.dataset.k] + (got ? ', done' : ''));
+  }
   $('egg').hidden = $('say').hidden = past;
   if (past) {
     for (const i of ['did','pick','undo','cravings','extras','score']) $(i).hidden = true;
@@ -202,16 +214,15 @@ function draw() {
   $('pal').innerHTML = PALS[t ? t.pal : 'chips'];
   $('say').textContent = done ? `Wearing: ${outfit[0]}` : asking ? 'I got you.' : view === 'crave' ? 'Try this first:' : SLEEPY[0];
   $('rule').textContent = done ? (t ? t.done : 'Craving handled!') : asking ? 'What are you craving?' : view === 'crave' ? tip : t.rule;
-  $('why').textContent = done ? (t ? t.next : 'Nice one. Carry on.') : asking ? 'Pick the closest one.' : view === 'crave' ? CRAVE[craving].why : tip ? tip + '.' : t.why;
+  $('why').textContent = done ? (!t ? 'Nice one. Carry on.' : key === 'gym' || key === meal() ? t.next : 'Got it. That counts.') : asking ? 'Pick the closest one.' : view === 'crave' ? CRAVE[craving].why : tip ? tip + '.' : t.why;
   $('cravings').hidden = !asking;
   $('did').hidden = done || asking;
-  $('did').textContent = view === 'gym' ? 'I went!' : 'Did it!';
+  $('did').textContent = key === 'gym' ? 'I went!' : 'Did it!';
   $('pick').hidden = done || asking;
   $('pick').textContent = tip ? 'Something else' : t ? t.ask : '';
   $('undo').hidden = !done;
   $('back').hidden = home;
   $('extras').hidden = $('score').hidden = !home;
-  $('gym').textContent = has('gym') ? 'Gym done' : 'Gym today';
   const k = n ? (n - 1) % NEED + 1 : 0;
   $('dots').innerHTML = Array.from({length:NEED}, (_, i) => `<i class="${i < k ? 'on' : ''}"></i>`).join('');
   $('dots').setAttribute('aria-label', `${k} of ${NEED} eggs collected`);
@@ -240,7 +251,7 @@ $('cravings').onclick = e => {
   if (b) { craving = b.textContent; suggest(CRAVE[craving].ideas); $('did').focus({preventScroll:true}); }
 };
 $('did').onclick = () => {
-  if (stamp() !== seen && view === 'home') { go('home'); return; }   // the meal changed while the page was open
+  if (stamp() !== seen && view === 'home') { chosen = ''; go('home'); return; }   // the meal changed while the page was open
   const key = current();
   let e = entry();
   if (!e) s.days.push(e = {d:today(), r:0, m:[]});
@@ -254,11 +265,12 @@ $('did').onclick = () => {
 $('undo').onclick = () => {
   const e = entry(), i = e ? e.m.lastIndexOf(current()) : -1;
   if (i >= 0) { e.m.splice(i, 1); if (!e.m.length) s.days = s.days.filter(d => d !== e); save(); }
-  go(view === 'gym' ? 'gym' : 'home');
+  go('home');
 };
 $('pick').onclick = () => suggest(view === 'crave' ? CRAVE[craving].ideas : THINGS[current()].ideas);
 $('crave').onclick = () => go('crave');
-$('gym').onclick = () => go('gym');
+$('tabs').innerHTML = ['breakfast','lunch','dinner','gym'].map(k => `<button type="button" data-k="${k}">${NAMES[k]}</button>`).join('');
+$('tabs').onclick = e => { const b = e.target.closest('button'); if (b) { chosen = b.dataset.k; go('home'); } };
 $('days').onclick = () => { picked = today(); month = local(picked); month.setDate(1); go('days'); scrollTo(0, 0); };
 const turn = n => { month = new Date(month.getFullYear(), month.getMonth() + n, 1); draw(); };
 $('prev').onclick = () => turn(-1);
@@ -269,7 +281,7 @@ $('cal').onclick = e => {
 };
 $('back').onclick = () => view === 'crave' && craving ? go('crave') : go('home');
 $('egg').onclick = () => { const l = $('art').classList.contains('awake') ? HAPPY : SLEEPY; $('say').textContent = l[++line % l.length]; poke(); };
-const newDay = () => { if (!document.hidden && seen !== stamp()) go('home'); };
+const newDay = () => { if (!document.hidden && seen !== stamp()) { chosen = ''; go('home'); } };
 document.addEventListener('visibilitychange', newDay);
 setInterval(newDay, 30000);
 draw();
