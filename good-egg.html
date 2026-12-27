@@ -35,6 +35,17 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radi
 #extras{grid-template-columns:3fr 2fr}
 #extras button,#cravings button{background:var(--white);border-radius:16px;padding:10px 8px;font-size:16px}
 #cravings button{min-height:62px;font-size:18px}
+#past{background:var(--white);border-radius:24px;padding:12px}
+#month{display:flex;justify-content:space-between;align-items:center;font-size:19px}
+#month button{width:48px;font-size:22px}
+#month button:disabled{opacity:.25;cursor:default}
+#cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;font-size:14px;font-weight:700}
+#cal button{font-size:15px;min-height:44px;padding:0;border-radius:14px}
+#cal button:disabled{opacity:.4;cursor:default}
+#cal .good{background:radial-gradient(circle at 50% 50%,#ffb01f 0 15px,#f6e7c3 16px)}
+#cal .sel{box-shadow:inset 0 0 0 3px var(--red)}
+#detail{margin:10px 0;min-height:52px}
+#totals{border-top:2px solid #f1e4c8;padding-top:10px;font-weight:700}
 #dots{display:flex;justify-content:center;gap:9px;margin-bottom:6px}
 #dots i{width:27px;height:32px;border-radius:50% 50% 48% 48%/60% 60% 40% 40%;background:#eaa900}
 #dots i.on{background:radial-gradient(circle at 50% 60%,#ff9d00 0 32%,var(--white) 35%)}
@@ -75,6 +86,12 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radi
   </button>
   <p id="say" aria-live="polite"></p>
   <div><h1 id="rule"></h1><p id="why"></p></div>
+  <div id="past" hidden>
+    <div id="month"><button id="prev" type="button" aria-label="Previous month">&larr;</button><b id="mname" aria-live="polite"></b><button id="next" type="button" aria-label="Next month">&rarr;</button></div>
+    <div id="cal"></div>
+    <div id="detail" aria-live="polite"><b id="dname"></b><p id="dlist"></p></div>
+    <p id="totals"></p>
+  </div>
   <div id="acts">
     <div id="cravings" hidden></div>
     <button id="did" class="big" type="button">Did it!</button>
@@ -83,7 +100,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radi
     <button id="back" class="link" type="button">Back</button>
   </div>
   <div id="extras"><button id="crave" type="button">I'm craving something</button><button id="gym" type="button">Gym today</button></div>
-  <div id="score"><div id="dots" role="img"></div><p id="count"></p></div>
+  <div id="score"><div id="dots" role="img"></div><p id="count"></p><button id="days" class="link" type="button">See my days</button></div>
 </main>
 <script>
 {
@@ -127,7 +144,7 @@ const SLEEPY = ['Zzz. Wake me when you did it.','Five more minutes.','Is it food
 const HAPPY = ['Look at us.','Hehehe, that tickles.','That is all for now. Really.','Go have a good day.'];
 
 let s = {days:[]}, saved = true, idea = -1, line = 0, seen;
-let view = 'home', craving = '', tip = '';   // view: home, gym, crave, or snackDone
+let view = 'home', craving = '', tip = '', month, picked;   // view: home, gym, crave, snackDone or days
 try {
   const x = JSON.parse(localStorage.getItem(KEY));
   if (x && Array.isArray(x.days)) s = x;
@@ -142,8 +159,40 @@ const entry = () => s.days.find(d => d.d === today());
 const has = k => !!entry()?.m.includes(k);
 const current = () => view === 'gym' ? 'gym' : view === 'home' ? meal() : 'snack';
 
+const iso = (y, m, d) => `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+const local = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m-1, d); };
+const NAMES = {breakfast:'Breakfast', lunch:'Lunch', dinner:'Dinner', gym:'Gym', snack:'Handled a craving'};
+function drawDays() {
+  const y = month.getFullYear(), m = month.getMonth(), now = today();
+  const first = s.days.reduce((a, d) => d.d < a ? d.d : a, now);
+  $('rule').textContent = 'My days';
+  $('why').textContent = 'Every egg is a good day. Tap one to look back.';
+  $('mname').textContent = month.toLocaleDateString('en-US', {month:'long', year:'numeric'});
+  $('prev').disabled = iso(y, m, 1).slice(0,7) <= first.slice(0,7);
+  $('next').disabled = iso(y, m, 1).slice(0,7) >= now.slice(0,7);
+  let h = [...'SMTWTFS'].map(c => `<span aria-hidden="true">${c}</span>`).join('') + '<span></span>'.repeat(month.getDay());
+  for (let d = 1; d <= new Date(y, m+1, 0).getDate(); d++) {
+    const k = iso(y, m, d), good = s.days.some(x => x.d === k);
+    h += `<button type="button" data-k="${k}" class="${good ? 'good' : ''}${k === picked ? ' sel' : ''}" aria-pressed="${k === picked}" aria-label="${local(k).toLocaleDateString('en-US', {month:'long', day:'numeric'})}${good ? ', good day' : ''}"${k > now ? ' disabled' : ''}>${d}</button>`;
+  }
+  $('cal').innerHTML = h;
+  const e = s.days.find(x => x.d === picked);
+  $('dname').textContent = picked === now ? 'Today' : local(picked).toLocaleDateString('en-US', {weekday:'long', month:'long', day:'numeric'});
+  $('dlist').textContent = e ? Object.keys(NAMES).filter(k => e.m.includes(k)).map(k => NAMES[k]).join(', ') : picked === now ? 'Nothing yet. Plenty of time.' : 'A rest day. That is okay.';
+  const all = s.days.flatMap(d => d.m), gym = all.filter(k => k === 'gym').length, meals = all.filter(k => ['breakfast','lunch','dinner'].includes(k)).length;
+  const say = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+  $('totals').textContent = `So far: ${say(s.days.length, 'good day')}, ${say(meals, 'real meal')}, ${say(gym, 'gym trip')}`;
+}
 function draw() {
   seen = stamp();
+  const past = view === 'days';
+  $('past').hidden = !past;
+  $('egg').hidden = $('say').hidden = past;
+  if (past) {
+    for (const i of ['did','pick','undo','cravings','extras','score']) $(i).hidden = true;
+    $('back').hidden = false;
+    return drawDays();
+  }
   const key = current(), t = THINGS[key], done = view === 'snackDone' || (view !== 'crave' && has(key));
   const asking = view === 'crave' && !craving, home = view === 'home';
   const taps = s.days.reduce((n, d) => n + d.m.length, 0), n = s.days.length;
@@ -210,6 +259,14 @@ $('undo').onclick = () => {
 $('pick').onclick = () => suggest(view === 'crave' ? CRAVE[craving].ideas : THINGS[current()].ideas);
 $('crave').onclick = () => go('crave');
 $('gym').onclick = () => go('gym');
+$('days').onclick = () => { picked = today(); month = local(picked); month.setDate(1); go('days'); scrollTo(0, 0); };
+const turn = n => { month = new Date(month.getFullYear(), month.getMonth() + n, 1); draw(); };
+$('prev').onclick = () => turn(-1);
+$('next').onclick = () => turn(1);
+$('cal').onclick = e => {
+  const b = e.target.closest('button');
+  if (b) { picked = b.dataset.k; draw(); $('cal').querySelector('.sel').focus({preventScroll:true}); }
+};
 $('back').onclick = () => view === 'crave' && craving ? go('crave') : go('home');
 $('egg').onclick = () => { const l = $('art').classList.contains('awake') ? HAPPY : SLEEPY; $('say').textContent = l[++line % l.length]; poke(); };
 const newDay = () => { if (!document.hidden && seen !== stamp()) go('home'); };
