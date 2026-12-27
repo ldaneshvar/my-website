@@ -29,6 +29,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radi
 #egg svg{display:block;width:100%;height:min(36vh,330px);overflow:visible}
 #body{transform-origin:180px 270px;animation:breathe 3.4s ease-in-out infinite}
 .bare .smile,.worn .oh{display:none}
+.pop{transform-box:fill-box;transform-origin:50% 100%;animation:pop .5s cubic-bezier(.3,1.8,.5,1)}
 .poke #body{animation:jig .5s}
 .big{width:100%;min-height:62px;padding:12px 20px;border-radius:22px;background:var(--red);color:#fff;font:400 23px/1.1 "Lilita One",Figtree,sans-serif;box-shadow:0 6px 0 #8f1509}
 .big:active{transform:translateY(5px);box-shadow:0 1px 0 #8f1509}
@@ -51,18 +52,21 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radi
 #cal .sel{box-shadow:inset 0 0 0 3px var(--red)}
 #detail{margin:10px 0;min-height:52px}
 #totals{border-top:2px solid #f1e4c8;padding-top:10px;font-weight:700}
+@keyframes pop{from{transform:scale(0)}}
 @keyframes breathe{50%{transform:scale(1.02,.98)}}
 @keyframes jig{25%{transform:rotate(-7deg) scale(1.05,.94)}60%{transform:rotate(6deg) scale(.96,1.06)}}
-.bit{position:fixed;left:50%;top:32%;width:12px;height:17px;pointer-events:none;border-radius:3px;animation:fly 1.3s cubic-bezier(.15,.7,.5,1) forwards}
-@keyframes fly{to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
+.confetti{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:9}
+.confetti i{position:absolute;transform:translateY(-110vh);animation:fall linear both}
+@keyframes fall{from{transform:translateY(-110vh)}to{transform:translate(var(--x),var(--f)) rotate(var(--r))}}
+@keyframes blink{0%,100%{opacity:0}30%,70%{opacity:1}}
 @media(max-height:720px){#egg svg{height:29vh}main{gap:8px}#tiles button{min-height:88px}#tiles svg{height:28px}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important}.bit{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}.confetti i{transform:rotate(var(--r));opacity:0;animation:blink 2s ease both!important}}
 </style>
 </head>
 <body>
 <main>
   <button id="egg" type="button" aria-label="Poke the egg">
-    <svg id="art" class="bare" viewBox="0 0 360 300" aria-hidden="true">
+    <svg id="art" class="bare" viewBox="-50 0 460 300" aria-hidden="true">
       <ellipse cx="180" cy="277" rx="150" ry="14" fill="#e2a300"/>
       <g id="body">
         <path d="M61 118C80 55 126 73 163 43c42-34 94-14 105 25 9 32 58 39 68 86 11 53-29 69-49 95-26 33-62 13-99 24-44 13-91 9-108-27-13-28-54-35-51-73 2-24 24-34 32-55Z" fill="#fffdf6"/>
@@ -76,6 +80,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radi
         <circle cx="128" cy="173" r="10" fill="#ff6b3d"/><circle cx="228" cy="173" r="10" fill="#ff6b3d"/>
         <g id="wear"></g>
       </g>
+      <g id="pals"></g>
     </svg>
   </button>
   <div><h1 id="title" aria-live="polite"></h1><p id="sub"></p></div>
@@ -97,17 +102,87 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radi
 const $ = id => document.getElementById(id);
 const KEY = 'good-egg';
 
-// The whole idea: do a thing, tap it, the egg puts on one piece of clothing. Tap again to undo.
+// The whole idea: do a thing, tap it, the egg puts on a surprise piece of clothing. Tap again to undo.
+// A friend (pal) comes to stand with the egg too.
 const THINGS = {
-  breakfast:{name:'Breakfast', how:'Real food before chips', says:'Shades on. I look so cool.', box:'116 110 124 82',
-    art:`<path d="M122 134h112v8q-2 26-27 26-21 0-24-24h-10q-3 24-24 24-25 0-27-26Z" fill="#3a1c0b"/><path d="M132 141l14 0-9 13ZM192 141l14 0-9 13Z" fill="#fff"/>`},
-  lunch:{name:'Lunch', how:'Get some protein', says:'A bow tie? Fancy.', box:'116 190 124 82',
-    art:`<path d="M178 232l-44-22v44ZM178 232l44-22v44Z" fill="#d92c1a" stroke="#d92c1a" stroke-width="6" stroke-linejoin="round"/><circle cx="178" cy="232" r="11" fill="#8f1509"/>`},
-  dinner:{name:'Dinner', how:'Protein and a veggie', says:'Howdy, partner.', box:'84 24 188 100',
-    art:`<path d="M130 88c4-50 22-62 48-50 26-12 44 0 48 50Z" fill="#a4561f"/><path d="M129 76h98l3 15H126Z" fill="#d92c1a"/><path d="M88 80c30 20 150 20 180 0 0 28-40 38-90 38s-90-10-90-38Z" fill="#7d3c12"/>`},
-  gym:{name:'Gym', how:'Eat a little first', says:'I grew this at the gym.', box:'116 130 124 82',
-    art:`<path d="M178 166c-12-10-30-6-36 6-5 8-14 8-19 3 4 20 40 23 55 6 15 17 51 14 55-6-5 5-14 5-19-3-6-12-24-16-36-6Z" fill="#3a1c0b"/>`}
+  breakfast:{name:'Breakfast', how:'Real food before chips', says:'Okay chips, now you can come in.',
+    x:60, pal:`<path d="M266 190l72-8 9 88-72 9Z" fill="#d92c1a"/><path d="M322 184l16-2 9 88-16 2Z" fill="#a81b0c"/><path d="M265 190l73-8 1 10-73 8ZM274 270l73-8 1 9-73 8Z" fill="#fffdf6"/><path d="M284 212l40 0-17 31Z" fill="#ffc91f"/><g fill="#3a1c0b"><circle cx="300" cy="219" r="3"/><circle cx="312" cy="219" r="3"/></g>`},
+  lunch:{name:'Lunch', how:'Get some protein', says:'Cheers! Have some water too.',
+    x:-325, pal:`<path d="M278 186h62l-8 92h-46Z" fill="#fffdf6"/><path d="M282 207h54l-6 66h-42Z" fill="#36a9e1"/><path d="M318 207h18l-6 66h-14Z" fill="#1c86bd"/><path d="M311 218l9-50 14-7" fill="none" stroke="#d92c1a" stroke-width="6"/><g fill="#3a1c0b"><circle cx="295" cy="238" r="3.5"/><circle cx="311" cy="238" r="3.5"/></g><path d="M298 246q5 6 10 0" fill="none" stroke="#3a1c0b" stroke-width="3" stroke-linecap="round"/>`},
+  dinner:{name:'Dinner', how:'Protein and a veggie', says:'Howdy, broccoli.',
+    x:-250, pal:`<path d="M297 226h26l4 51h-32Z" fill="#9ccc4a"/><g fill="#3f8f2f"><circle cx="286" cy="216" r="21"/><circle cx="334" cy="216" r="21"/><circle cx="310" cy="198" r="26"/><circle cx="310" cy="222" r="19"/></g><g fill="#5fb145"><circle cx="302" cy="191" r="10"/><circle cx="281" cy="210" r="7"/></g><g fill="#3a1c0b"><circle cx="302" cy="216" r="3.5"/><circle cx="318" cy="216" r="3.5"/></g><path d="M305 224q5 6 10 0" fill="none" stroke="#3a1c0b" stroke-width="3" stroke-linecap="round"/>`},
+  gym:{name:'Gym', how:'Eat a little first', says:'I grew this at the gym.',
+    x:-4, pal:`<g fill="#3a1c0b"><rect x="254" y="226" width="17" height="52" rx="6"/><rect x="334" y="226" width="17" height="52" rx="6"/></g><g fill="#d92c1a"><rect x="268" y="217" width="17" height="66" rx="6"/><rect x="320" y="217" width="17" height="66" rx="6"/></g><rect x="285" y="244" width="35" height="13" fill="#fffdf6"/>`}
 };
+// The wardrobe: 4 racks x 10 pieces x 10 colors = 400 things to wear.
+// Each day picks one from every rack, by date, and a rack goes 100 days before it repeats.
+const COLORS = [['red','#d92c1a','#8f1509'],['hot pink','#ff4f9a','#b81f63'],['purple','#8a46d8','#57239a'],['blue','#2f62e0','#17388f'],['sky blue','#36a9e1','#1c7bab'],
+  ['teal','#12a594','#08685d'],['lime','#8ccf2e','#55861a'],['green','#2f8f3f','#1a5a26'],['brown','#94501f','#5c2e0e'],['black','#33241c','#120b07']];
+const both = (f, a = 149, b = 207) => f(a) + f(b);
+const round = (r, from, to, n, f) => Array.from({length:n}, (_, i) => { const a = (from + (to-from)*i/(n-1))*Math.PI/180; return f((178 + r*Math.cos(a)).toFixed(1), (153 + r*Math.sin(a)).toFixed(1), i); }).join('');
+const star = (x, y, r, fill) => `<path d="M${Array.from({length:10}, (_, i) => { const a = i*Math.PI/5, q = i%2 ? r*.48 : r; return (x + q*Math.sin(a)).toFixed(1) + ' ' + (y - q*Math.cos(a)).toFixed(1); }).join('L')}Z" fill="${fill}" stroke="${fill}" stroke-width="4" stroke-linejoin="round"/>`;
+const arms = c => `<path d="M104 142l22 2M230 144l22-2M168 146q10-7 20 0" stroke="${c}" stroke-width="6" stroke-linecap="round" fill="none"/>`;
+const glint = x => `<path d="M${x-11} ${142}l10 0-7 10Z" fill="#fff"/>`;
+const bow = 'M178 232l-44-22v44ZM178 232l44-22v44Z', stache = 'M178 166c-12-10-30-6-36 6-5 8-14 8-19 3 4 20 40 23 55 6 15 17 51 14 55-6-5 5-14 5-19-3-6-12-24-16-36-6Z';
+const RACKS = {
+  breakfast:[
+    ['sunglasses', (c) => `<path d="M122 134h112v8q-2 26-27 26-21 0-24-24h-10q-3 24-24 24-25 0-27-26Z" fill="${c}"/><path d="M132 141l14 0-9 13ZM192 141l14 0-9 13Z" fill="#fff"/>`],
+    ['round glasses', (c) => arms(c) + both(x => `<circle cx="${x}" cy="148" r="22" fill="#fff" fill-opacity=".35" stroke="${c}" stroke-width="7"/>`)],
+    ['heart glasses', (c) => arms(c) + both(x => `<path d="M${x} 172c-36-20-28-44-13-44 9 0 13 9 13 9s4-9 13-9c15 0 23 24-13 44Z" fill="${c}"/>` + glint(x))],
+    ['star glasses', (c) => arms(c) + both(x => star(x, 149, 27, c) + glint(x+3))],
+    ['ski goggles', (c, d) => `<path d="M100 138h156v20H100Z" fill="${d}"/><rect x="117" y="123" width="122" height="50" rx="24" fill="#fffdf6"/><rect x="124" y="130" width="108" height="36" rx="18" fill="${c}"/><path d="M142 160l16-24M154 160l16-24" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".7"/>`],
+    ['monocle', (c) => `<circle cx="207" cy="148" r="22" fill="#fff" fill-opacity=".4" stroke="${c}" stroke-width="7"/><path d="M227 160q20 30 4 62" stroke="${c}" stroke-width="4" stroke-dasharray="2 7" stroke-linecap="round" fill="none"/>`],
+    ['nerd glasses', (c) => arms(c) + both(x => `<rect x="${x-23}" y="130" width="46" height="36" rx="7" fill="#fff" fill-opacity=".35" stroke="${c}" stroke-width="8"/>`) + `<rect x="171" y="138" width="14" height="13" fill="#fffdf6"/>`],
+    ['cat-eye glasses', (c) => `<path d="M173 142c-2 34-44 34-50 6l-17-24q24 10 60 8 7 2 7 10ZM183 142c2 34 44 34 50 6l17-24q-24 10-60 8-7 2-7 10Z" fill="${c}"/><path d="M168 141h20" stroke="${c}" stroke-width="6"/>` + both(x => `<circle cx="${x}" cy="147" r="11" fill="#fff"/><circle cx="${x}" cy="147" r="6" fill="#3a1c0b"/>`)],
+    ['pirate eye patch', (c, d) => `<path d="M112 112L252 176" stroke="${d}" stroke-width="6"/><path d="M182 132q28-6 48 14-2 26-24 26-22-4-24-40Z" fill="${c}"/>`],
+    ['swim goggles', (c, d) => `<path d="M101 146h154" stroke="${d}" stroke-width="9"/>` + both(x => `<ellipse cx="${x}" cy="148" rx="25" ry="18" fill="${c}"/><ellipse cx="${x}" cy="148" rx="17" ry="11" fill="#d5f1ff"/><circle cx="${x}" cy="148" r="6" fill="#3a1c0b"/>`)]
+  ],
+  lunch:[
+    ['bow tie', (c, d) => `<path d="${bow}" fill="${c}" stroke="${c}" stroke-width="6" stroke-linejoin="round"/><circle cx="178" cy="232" r="11" fill="${d}"/>`],
+    ['polka dot bow', (c, d) => `<path d="${bow}" fill="${c}" stroke="${c}" stroke-width="6" stroke-linejoin="round"/><g fill="#fff"><circle cx="142" cy="223" r="5"/><circle cx="142" cy="243" r="5"/><circle cx="156" cy="233" r="5"/><circle cx="214" cy="223" r="5"/><circle cx="214" cy="243" r="5"/><circle cx="200" cy="233" r="5"/></g><circle cx="178" cy="232" r="11" fill="${d}"/>`],
+    ['necktie', (c, d) => `<path d="M171 238h14l11 38-18 16-18-16Z" fill="${c}"/><path d="M163 222h30l-7 18h-16Z" fill="${d}"/>`],
+    ['striped tie', (c, d) => `<path d="M171 238h14l11 38-18 16-18-16Z" fill="${c}"/><path d="M168 250l21 8M164 264l29 11" stroke="#fff" stroke-width="6"/><path d="M163 222h30l-7 18h-16Z" fill="${d}"/>`],
+    ['cozy scarf', (c, d) => `<path d="M206 226l28 48-24 10-22-50Z" fill="${d}"/><path d="M109 200q69 50 138 0l7 20q-76 52-152 0Z" fill="${c}"/><path d="M133 214l-6 19M160 223l-3 21M196 223l3 21M223 214l6 19" stroke="#fff" stroke-width="5" opacity=".8"/>`],
+    ['bandana', (c, d) => `<path d="M106 202q72 42 144 0l-72 82Z" fill="${c}"/><path d="M106 202q72 42 144 0l-6 10q-66 34-132 0Z" fill="${d}"/><g fill="#fff"><circle cx="156" cy="240" r="4"/><circle cx="178" cy="246" r="4"/><circle cx="200" cy="240" r="4"/><circle cx="178" cy="264" r="4"/></g>`],
+    ['bead necklace', (c, d) => round(86, 158, 22, 13, (x, y, i) => `<circle cx="${x}" cy="${y}" r="9" fill="${i%2 ? c : d}"/><circle cx="${x-3}" cy="${y-3}" r="2.5" fill="#fff"/>`)],
+    ['champion medal', (c, d) => `<path d="M138 214l30 36h20l30-36-14-4-26 30-26-30Z" fill="${d}"/><circle cx="178" cy="260" r="23" fill="${c}"/>` + star(178, 261, 11, '#fff')],
+    ['flower necklace', (c, d) => round(88, 156, 24, 8, (x, y, i) => `<g fill="${i%2 ? '#fff' : c}" stroke="${d}" stroke-width="1.5">${[0,72,144,216,288].map(a => `<circle cx="${(+x + 9*Math.cos(a*Math.PI/180)).toFixed(1)}" cy="${(+y + 9*Math.sin(a*Math.PI/180)).toFixed(1)}" r="7"/>`).join('')}</g><circle cx="${x}" cy="${y}" r="5" fill="#ffc91f"/>`)],
+    ['fancy ruffle', (c, d) => round(90, 162, 18, 9, (x, y) => `<circle cx="${x}" cy="${y}" r="17" fill="${d}"/>`) + round(85, 160, 20, 9, (x, y) => `<circle cx="${x}" cy="${y}" r="14" fill="${c}"/>`)]
+  ],
+  dinner:[
+    ['cowboy hat', (c, d) => `<path d="M130 88c4-50 22-62 48-50 26-12 44 0 48 50Z" fill="${c}"/><path d="M129 76h98l3 15H126Z" fill="#3a1c0b"/><path d="M88 80c30 20 150 20 180 0 0 28-40 38-90 38s-90-10-90-38Z" fill="${d}"/>`],
+    ['top hat', (c, d) => `<path d="M134 22h88l-6 72h-76Z" fill="${c}"/><path d="M137 66h82l-2 22h-78Z" fill="#3a1c0b"/><ellipse cx="178" cy="94" rx="72" ry="12" fill="${d}"/>`],
+    ['party hat', (c, d) => `<path d="M178 4L126 94q52 18 104 0Z" fill="${c}"/><path d="M160 36l42 10M146 60l70 16" stroke="#fff" stroke-width="9"/><circle cx="178" cy="6" r="13" fill="#fffdf6" stroke="${d}" stroke-width="4"/>`],
+    ['pom-pom beanie', (c, d) => `<path d="M114 98q0-74 64-74t64 74Z" fill="${c}"/><path d="M146 40v50M178 28v62M210 40v50" stroke="${d}" stroke-width="5"/><rect x="104" y="84" width="148" height="25" rx="12" fill="${d}"/><circle cx="178" cy="20" r="17" fill="#fffdf6"/>`],
+    ['baseball cap', (c, d) => `<path d="M116 98q0-64 62-64t62 64Z" fill="${c}"/><path d="M168 92q78-10 116 12 4 12-10 11-48-9-106-5Z" fill="${d}"/><circle cx="178" cy="34" r="6" fill="${d}"/>` + star(168, 68, 12, '#fff')],
+    ['crown', (c, d) => `<path d="M122 101l-9-63 34 26 31-42 31 42 34-26-9 63q-56-15-112 0Z" fill="${c}"/><g fill="#fffdf6" stroke="${d}" stroke-width="3"><circle cx="113" cy="37" r="7"/><circle cx="178" cy="21" r="8"/><circle cx="243" cy="37" r="7"/><circle cx="178" cy="78" r="8"/></g>`],
+    ['chef hat', (c, d) => `<path d="M130 62c-32-8-24-48 8-42 12-26 68-26 80 0 32-6 40 34 8 42l-4 40h-88Z" fill="#fff" stroke="${d}" stroke-width="4"/><path d="M131 80q47-9 94 0l-3 23q-44-8-88 0Z" fill="${c}"/>`],
+    ['wizard hat', (c, d) => `<path d="M196-8Q150 30 128 94q50 14 100 0-14-46-12-68 2-18-20-34Z" fill="${c}"/><ellipse cx="178" cy="95" rx="80" ry="13" fill="${d}"/>` + star(176, 54, 9, '#ffe066') + star(202, 74, 6, '#ffe066') + star(192, 24, 6, '#ffe066')],
+    ['propeller hat', (c, d) => `<path d="M116 100q0-62 62-62t62 62q-62-14-124 0Z" fill="${c}"/><path d="M156 92q0-44 22-54 22 10 22 54-22-4-44 0Z" fill="#fffdf6"/><path d="M178 38V20" stroke="${d}" stroke-width="6"/><ellipse cx="154" cy="17" rx="24" ry="8" fill="${d}"/><ellipse cx="202" cy="17" rx="24" ry="8" fill="${c}"/>`],
+    ['sombrero', (c, d) => `<path d="M138 92q4-66 40-66t40 66Z" fill="${c}"/><path d="M66 78q112 40 224 0 2 34-112 34T66 78Z" fill="${d}"/><path d="M82 92l14 4 10-3 14 7 12-5 14 8 14-6 18 7 18-7 14 6 14-8 12 5 14-7 10 3 14-4" stroke="#fff" stroke-width="4" fill="none"/>`]
+  ],
+  gym:[
+    ['mustache', (c) => `<path d="${stache}" fill="${c}"/>`],
+    ['curly mustache', (c) => `<path d="M178 172c-14-12-32-2-38 6-8 8-24 2-16-10M178 172c14-12 32-2 38 6 8 8 24 2 16-10" stroke="${c}" stroke-width="10" stroke-linecap="round" fill="none"/>`],
+    ['walrus mustache', (c) => `<path d="M178 162c-30-8-48 10-48 38 14 4 24-4 30-12 4 8 12 10 18 4 6 6 14 4 18-4 6 8 16 16 30 12 0-28-18-46-48-38Z" fill="${c}"/>`],
+    ['big beard', (c) => `<path d="M101 158q0 92 77 96 77-4 77-96-14 26-40 20-20-14-37-6-17-8-37 6-26 6-40-20Z" fill="${c}"/><path d="M163 190q15 14 30 0" stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none"/>`],
+    ['goatee', (c) => `<path d="M156 198q22 8 44 0-2 32-22 40-20-8-22-40Z" fill="${c}"/>`],
+    ['sweatband', (c) => `<path d="M106 122q72-32 144 0l5 21q-77-33-154 0Z" fill="${c}"/><path d="M104 131q74-32 148 0" stroke="#fffdf6" stroke-width="5" fill="none"/>`],
+    ['headphones', (c, d) => `<path d="M97 150a81 81 0 0 1 162 0" stroke="${d}" stroke-width="11" fill="none"/><rect x="82" y="130" width="28" height="50" rx="13" fill="${c}"/><rect x="246" y="130" width="28" height="50" rx="13" fill="${c}"/>`],
+    ['clown nose', (c) => `<circle cx="178" cy="164" r="14" fill="${c}"/><circle cx="173" cy="159" r="4" fill="#fff"/>`],
+    ['bubble gum', (c) => `<circle cx="178" cy="190" r="25" fill="${c}"/><path d="M164 184q3-10 12-12" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none"/>`],
+    ['game-day paint', (c) => `<path d="M112 168l30 5M115 182l26 4M244 168l-30 5M241 182l-26 4" stroke="${c}" stroke-width="8" stroke-linecap="round"/>`]
+  ]
+};
+const LAYERS = ['lunch','gym','breakfast','dinner'];
+const STEP = {breakfast:[37,4], lunch:[43,31], dinner:[57,72], gym:[63,58]};   // each step shares no factor with 100
+function outfit(k, date) {
+  const [y, m, d] = date.split('-').map(Number), n = (Date.UTC(y, m-1, d)/864e5*STEP[k][0] + STEP[k][1]) % 100;
+  const [name, art] = RACKS[k][n % 10], [color, c, dark] = COLORS[(Math.floor(n/10) + n) % 10];
+  return {name:`${color} ${name}`, art:art(c, dark)};
+}
+const GIFT = '<rect x="7" y="13" width="26" height="17" rx="2" fill="#d92c1a"/><rect x="4" y="8" width="32" height="8" rx="2" fill="#d92c1a"/><path d="M20 8v22" stroke="#ffc91f" stroke-width="5"/><path d="M20 8c-4-9-14-7-10-1 2 2 10 1 10 1s8 1 10-1c4-6-6-8-10 1Z" fill="none" stroke="#8f1509" stroke-width="3"/>';
+
 const NEEDS = {
   'A meal idea':{why:'Easy, and it counts.', ideas:['Two boiled eggs and a banana','Eggs on toast','Greek yogurt with berries','Chicken and rice bowl','Turkey sandwich and an apple','Burrito bowl with extra chicken','Tacos with peppers and onions','Rotisserie chicken and a bagged salad','Salmon and green beans']},
   'Something salty':{why:'Eat this first. Still want chips? Have a bowl, not the bag.', ideas:['Cheese and crackers','Popcorn','A handful of salted nuts','Pickles and turkey slices']},
@@ -115,10 +190,11 @@ const NEEDS = {
   'Fast food':{why:'Go for it. Just make this the order.', ideas:['Burger and a water','Grilled chicken sandwich','Burrito bowl','Two tacos, skip the soda']},
   'I skipped a meal':{why:'No big deal. Eat this now.', ideas:['Turkey and cheese wrap','Two eggs on toast','Yogurt, fruit and nuts','Leftovers, right now']}
 };
+const CONFETTI = ['#d92c1a','#fffdf6','#ff4f9a','#36a9e1','#8a46d8','#2f8f3f','#ff7a00'];
 const POKES = ['Hehehe, that tickles.','Excuse me, I am getting ready.','Do these make my yolk look big?','I woke up like this.'];
 
 let s = {days:[]}, saved = true, line = -1, seen;
-let view = 'home', need = '', idea = -1, said = '', month, picked;   // view: home, needs, idea or days
+let view = 'home', need = '', idea = -1, said = '', last = '', fresh = '', month, picked;   // view: home, needs, idea or days
 try {
   const x = JSON.parse(localStorage.getItem(KEY));
   if (x && Array.isArray(x.days)) s = x;
@@ -163,15 +239,17 @@ function draw() {
   $('egg').hidden = view === 'days';
   $('main').hidden = view === 'days' || view === 'needs';
   $('art').setAttribute('class', on.length ? 'worn' : 'bare');
-  $('wear').innerHTML = on.map(k => THINGS[k].art).join('');
+  $('wear').innerHTML = LAYERS.filter(has).map(k => outfit(k, seen).art).join('');
+  $('pals').innerHTML = on.map(k => `<g transform="translate(${THINGS[k].x})"><g class="${k === fresh ? 'pop' : ''}">${THINGS[k].pal}</g></g>`).join('');
+  fresh = '';
   for (const b of $('tiles').children) {
     const k = b.dataset.k, got = has(k);
     b.setAttribute('aria-pressed', got);
-    b.innerHTML = `<svg viewBox="${got ? '0 0 40 24' : THINGS[k].box}" aria-hidden="true">${got ? '<path d="M10 12l7 7L31 4" fill="none" stroke="#3a1c0b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>' : THINGS[k].art}</svg>${THINGS[k].name}<small>${got ? 'Done' : THINGS[k].how}</small>`;
+    b.innerHTML = `<svg viewBox="0 0 40 32" aria-hidden="true">${got ? '<path d="M10 16l7 7L31 8" fill="none" stroke="#3a1c0b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>' : GIFT}</svg>${THINGS[k].name}<small>${got ? outfit(k, seen).name : THINGS[k].how}</small>`;
   }
   if (home) {
     $('title').textContent = said || (on.length === 4 ? 'Fully dressed!' : on.length ? 'Looking good.' : 'I have nothing to wear!');
-    $('sub').textContent = !saved ? 'This browser is not saving. Turn off private browsing.' : on.length === 4 ? 'You did it all. Go relax.' : on.length ? 'That makes today a good day.' : 'Tap what you did today to dress me.';
+    $('sub').textContent = !saved ? 'This browser is not saving. Turn off private browsing.' : on.length === 4 ? 'You did it all. Go relax.' : said && last ? THINGS[last].says : on.length ? 'That makes today a good day.' : 'Tap what you did. Get a surprise outfit.';
     $('main').textContent = "I'm hungry, help!";
     $('link').textContent = n ? `See my ${n} good day${n === 1 ? '' : 's'}` : 'See my days';
   } else if (view === 'needs') {
@@ -189,14 +267,12 @@ function draw() {
   }
 }
 function party() {
-  const colors = ['#d92c1a','#fffdf6','#ff9d00','#36a9e1','#3a1c0b'];
-  for (let i = 0; i < 36; i++) {
-    const b = document.createElement('i');
-    b.className = 'bit';
-    b.style.cssText = `background:${colors[i % 5]};--x:${Math.random()*360-180}px;--y:${Math.random()*460-170}px;--r:${Math.random()*900}deg`;
-    document.body.append(b);
-    setTimeout(() => b.remove(), 1400);
-  }
+  const box = document.createElement('div'), r = (a, b) => a + Math.random()*(b-a);
+  box.className = 'confetti';
+  box.setAttribute('aria-hidden', 'true');
+  box.innerHTML = Array.from({length:110}, (_, i) => `<i style="left:${r(0,100)}%;top:${r(4,92)}%;width:${r(8,15)}px;height:${r(10,22)}px;background:${CONFETTI[i % CONFETTI.length]};border-radius:${i%4 ? 3 : 50}${i%4 ? 'px' : '%'};--x:${r(-70,70)}px;--r:${r(-900,900)}deg;--f:${r(108,150)}vh;animation-duration:${r(1.8,3.2)}s;animation-delay:${r(0,.6)}s"></i>`).join('');
+  document.body.append(box);
+  setTimeout(() => box.remove(), 4000);
 }
 function poke() { const a = $('art'); a.classList.remove('poke'); void a.getBoundingClientRect(); a.classList.add('poke'); }
 
@@ -220,7 +296,10 @@ $('tiles').onclick = e => {
   } else {
     if (!d) s.days.push(d = {d:today(), m:[]});
     d.m.push(k);
-    said = Object.keys(THINGS).every(has) ? '' : THINGS[k].says;
+    fresh = k;
+    last = k;
+    const o = outfit(k, today()).name;
+    said = Object.keys(THINGS).every(has) ? '' : `${o[0].toUpperCase()}${o.slice(1)}!`;
     party();
     navigator.storage?.persist?.().catch(() => {});
   }
@@ -228,13 +307,13 @@ $('tiles').onclick = e => {
 };
 $('needs').innerHTML = Object.keys(NEEDS).map(k => `<button type="button">${k}</button>`).join('');
 $('needs').onclick = e => { const b = e.target.closest('button'); if (b) { need = b.textContent; idea = -1; suggest(); } };
-$('main').onclick = () => go(view === 'home' ? 'needs' : 'home');
+$('main').onclick = () => { if (view === 'idea') party(); go(view === 'home' ? 'needs' : 'home'); };
 $('link').onclick = () => {
   if (view === 'idea') suggest();
   else if (view === 'home') { picked = today(); month = local(picked); month.setDate(1); go('days'); }
   else go('home');
 };
-$('egg').onclick = () => { if (view === 'home') { said = POKES[++line % POKES.length]; draw(); } poke(); };
+$('egg').onclick = () => { if (view === 'home') { said = POKES[++line % POKES.length]; last = ''; draw(); } poke(); };
 const turn = n => { month = new Date(month.getFullYear(), month.getMonth() + n, 1); draw(); };
 $('prev').onclick = () => turn(-1);
 $('next').onclick = () => turn(1);
