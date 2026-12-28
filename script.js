@@ -155,41 +155,66 @@
   });
 
   /* ---------------------------------------------------------------
-     Modeling gallery masonry
-     CSS columns fill top to bottom, which buries the first photos
-     in column one. Instead, place each photo in the shortest column
-     so the order reads across the top. Breakpoints match styles.css.
+     Modeling gallery rows
+     Photos sharing a data-shoot value are split into full-width rows
+     so each shoot starts on its own row and ends flush. Rows are
+     chosen so their summed aspect ratios land near ROW_TARGET.
+     Phones get one photo per row.
      --------------------------------------------------------------- */
   const gallery = document.querySelector('.modeling__gallery');
   if (gallery) {
     const photos = [...gallery.querySelectorAll('.modeling__photo')];
-    const wide = window.matchMedia('(min-width: 1000px)');
-    const medium = window.matchMedia('(min-width: 700px)');
-    let columnCount = 0;
+    const ratio = img => img.getAttribute('width') / img.getAttribute('height');
+    const ROW_TARGET = 2.6;
 
+    const shoots = [];
+    photos.forEach(img => {
+      const last = shoots[shoots.length - 1];
+      if (last && last.name === img.dataset.shoot) last.photos.push(img);
+      else shoots.push({ name: img.dataset.shoot, photos: [img] });
+    });
+
+    const splitIntoRows = items => {
+      const n = items.length;
+      const best = new Array(n + 1).fill(Infinity);
+      const rowEnd = new Array(n);
+      best[n] = 0;
+      for (let i = n - 1; i >= 0; i--) {
+        let sum = 0;
+        for (let j = i; j < n; j++) {
+          sum += ratio(items[j]);
+          const cost = Math.log(sum / ROW_TARGET) ** 2 + best[j + 1];
+          if (cost < best[i]) {
+            best[i] = cost;
+            rowEnd[i] = j + 1;
+          }
+        }
+      }
+      const rows = [];
+      for (let i = 0; i < n; i = rowEnd[i]) rows.push(items.slice(i, rowEnd[i]));
+      return rows;
+    };
+
+    const narrow = window.matchMedia('(max-width: 699px)');
     const layoutGallery = () => {
-      const count = wide.matches ? 3 : medium.matches ? 2 : 1;
-      if (count === columnCount) return;
-      columnCount = count;
-
-      const columns = Array.from({ length: count }, () => {
-        const col = document.createElement('div');
-        col.className = 'modeling__gallery-col';
-        return col;
-      });
-      const heights = new Array(count).fill(0);
-      photos.forEach(img => {
-        const shortest = heights.indexOf(Math.min(...heights));
-        columns[shortest].appendChild(img);
-        heights[shortest] += img.getAttribute('height') / img.getAttribute('width') + 0.03;
-      });
-      gallery.replaceChildren(...columns);
-      gallery.classList.add('is-masonry');
+      const rows = narrow.matches
+        ? photos.map(img => [img])
+        : shoots.flatMap(shoot => splitIntoRows(shoot.photos));
+      gallery.replaceChildren(...rows.map(row => {
+        const el = document.createElement('div');
+        el.className = 'modeling__row';
+        row.forEach(img => {
+          // x100 keeps flex-grow above 1; a lone portrait (ratio < 1) would otherwise not fill the row.
+          img.style.flex = `${ratio(img) * 100} 1 0%`;
+          el.appendChild(img);
+        });
+        return el;
+      }));
+      gallery.classList.add('is-rows');
     };
 
     layoutGallery();
-    wide.addEventListener('change', layoutGallery);
-    medium.addEventListener('change', layoutGallery);
+    narrow.addEventListener('change', layoutGallery);
   }
 
   /* ---------------------------------------------------------------

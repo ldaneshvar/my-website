@@ -1418,18 +1418,25 @@ em { font-style: italic; }
   }
 }
 
-/* script.js deals photos into these columns left to right so the
-   newest (first) photos stay along the top row. */
-.modeling__gallery.is-masonry {
+/* script.js groups photos by data-shoot into full-width rows. Each
+   photo's flex-grow is its aspect ratio, so every photo in a row
+   ends up the same height. */
+.modeling__gallery.is-rows {
   columns: auto;
   display: flex;
-  align-items: flex-start;
+  flex-direction: column;
   gap: var(--space-3);
 }
 
-.modeling__gallery-col {
-  flex: 1 1 0;
+.modeling__row {
+  display: flex;
+  gap: var(--space-3);
+}
+
+.modeling__row .modeling__photo {
+  width: auto;
   min-width: 0;
+  margin: 0;
 }
 
 .modeling__photo {
