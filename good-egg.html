@@ -73,6 +73,10 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radi
 .walking .body{animation:waddle 1s ease-in-out infinite}
 .card{background:var(--white);border-radius:20px;padding:14px;text-align:center}
 .card svg{display:block;width:100%;height:auto;border-radius:10px}
+#pick{display:flex;gap:8px;overflow-x:auto;padding:4px;margin:-4px;scrollbar-width:none}
+#pick button{flex:none;width:86px;height:56px;padding:0;border-radius:12px;overflow:hidden;background:var(--white);font-size:15px}
+#pick svg{display:block;width:100%;height:100%}
+#pick [aria-pressed=true]{box-shadow:0 0 0 4px var(--red)}
 .message{margin-top:12px;font-size:19px;white-space:pre-wrap;overflow-wrap:anywhere}
 .note{font-size:21px;line-height:1.35;padding:26px 20px;white-space:pre-wrap;overflow-wrap:anywhere}
 .rows{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:8px}
@@ -240,7 +244,7 @@ const NEEDS = {
   'Fast food':{why:'Go for it. Just make this the order.', ideas:['Burger and a water','Grilled chicken sandwich','Burrito bowl','Two tacos, skip the soda']},
   'I skipped a meal':{why:'No big deal. Eat this now.', ideas:['Turkey and cheese wrap','Two eggs on toast','Yogurt, fruit and nuts','Leftovers, right now']}
 };
-// One postcard per good day, in this order. It arrives with the first tap of the day.
+// Paris is free. After that, one postcard per good day, in this order, with the first tap of the day.
 const hill = c => `<path d="M0 150q80-26 160 0t160-6v56H0Z" fill="${c}"/>`;
 const PLACES = [
   ['Paris','I asked for a croissant. They looked nervous.','#ffb3c7',hill('#6fae4f')+'<path d="M222 26l9 0 8 62 22 72h-17q-18-34-36 0h-17l22-72Z" fill="#5c4a6e"/><path d="M208 92h36M200 122h52" stroke="#ffb3c7" stroke-width="5"/>'],
@@ -264,7 +268,7 @@ const CONFETTI = ['#d92c1a','#fffdf6','#ff4f9a','#36a9e1','#8a46d8','#2f8f3f','#
 const POKES = ['Hehehe, that tickles.','Excuse me, I am getting ready.','Do these make my yolk look big?','I woke up like this.'];
 
 let s = {days:[]}, saved = true, line = -1, seen;
-let view = 'home', need = '', idea = -1, said = '', last = '', fresh = '', month, picked, card = -1, post = null, letter = '', oops = '', panel = '', busy = false;
+let view = 'home', need = '', idea = -1, said = '', last = '', fresh = '', month, picked, card = -1, attach = -1, post = null, letter = '', oops = '', panel = '', busy = false;
 try {
   const x = JSON.parse(localStorage.getItem(KEY));
   if (x && Array.isArray(x.days)) s = x;
@@ -301,7 +305,7 @@ function allMail() {
 async function openMail() {
   const m = allMail()[0];
   if (!m || busy) return;
-  if (m.kind === 'card') { s.card = m.d; card = (trips().length - 1) % PLACES.length; save(); go('card'); }
+  if (m.kind === 'card') { s.card = m.d; card = trips().length % PLACES.length; save(); go('card'); }
   else if (m.kind === 'recap') { s.recap = monday(); save(); go('recap'); party(); }
   else {
     busy = true;
@@ -379,7 +383,7 @@ async function send(kind) {
   } catch { $('oops').textContent = 'No connection. It was not sent.'; }
   busy = false;
 }
-const tripFor = i => { const all = trips(); return all[Math.floor((all.length - 1 - i)/PLACES.length)*PLACES.length + i]; };
+const tripFor = i => trips().filter((_, j) => (j + 1) % PLACES.length === i).at(-1) || {d:today(), m:entry()?.m || []};   // the day whose outfit is in the picture
 async function sendCard() {
   if (busy) return;
   busy = true;
@@ -470,7 +474,7 @@ const SCREENS = {
   idea:() => ({title:ideas()[idea], sub:NEEDS[need].why, main:['Sounds good', () => { go('home'); party(); }], link:['Another idea', suggest]}),
   days:() => ({title:'My days', sub:'Every egg is a good day. Tap one to see the outfit.', egg:false, link:back()}),
   more:() => ({title:'More fun', sub:'Only if you feel like it.', mini:true, link:back(),
-    panel:`<div class="pick">${[['walk','Walk the egg'],['ours','Our two eggs'],['meals','My go-to meals'],['remind','Meal reminders']].map(([k, w]) => `<button type="button" data-go="${k}">${w}</button>`).join('')}</div>`}),
+    panel:`<div class="pick">${[['walk','Walk the egg'],['ours','Our eggs and notes'],['meals','My go-to meals'],['remind','Meal reminders']].map(([k, w]) => `<button type="button" data-go="${k}">${w}</button>`).join('')}</div>`}),
   walk() {
     if (!s.walk) return {title:'Walk the egg', sub:'Ten easy minutes. Right after a meal is perfect.', main:['Start walking', () => { s.walk = Date.now() + WALK; save(); draw(); }], link:back('more')};
     const left = Math.max(0, s.walk - Date.now()), sec = Math.ceil(left/1000), done = 1 - left/WALK;
@@ -484,9 +488,9 @@ const SCREENS = {
   remind:() => ({title:'Never leave me naked', sub:'Three daily alerts: breakfast 9:00, lunch 12:30, dinner 6:30.', link:back('more'),
     panel:'<div class="stack"><a class="big" href="good-egg-reminders.ics">Add to my calendar</a><p>Change the times in your calendar app. If nothing opens, three phone alarms work too.</p></div>'}),
   keep() {
-    const n = Math.min(trips().length, PLACES.length), to = s.pair?.partner?.name, posts = s.posts || [], notes = [...(s.notes || [])].reverse();
-    return {title:'My postcards', sub:n ? `${n} of ${PLACES.length} found. Tap one to open ${to ? 'or send ' : ''}it.` : 'Do one thing today and the first one arrives.', egg:false, link:back(),
-      panel:`<div class="stack"><div class="album">${PLACES.map((p, i) => i < n ? `<button type="button" data-card="${i}" aria-label="${p[0]}">${scene(i, null, true)}</button>` : '<button type="button" disabled aria-label="Not found yet">?</button>').join('')}</div>${posts.length ? `<b>Sent to me</b><div class="album">${posts.map((x, i) => `<button type="button" data-post="${i}" aria-label="${PLACES[x.place][0]} from ${esc(x.from)}">${scene(x.place, x, true)}</button>`).reverse().join('')}</div>` : ''}${notes.length ? `<b>My notes</b><ul class="rows">${notes.map(x => `<li><span><b>${esc(x.from)}:</b> ${esc(x.t)}</span></li>`).join('')}</ul>` : ''}</div>`};
+    const n = Math.min(trips().length + 1, PLACES.length), to = s.pair?.partner?.name, posts = s.posts || [], notes = [...(s.notes || [])].reverse();
+    return {title:'My postcards', sub:`${n} of ${PLACES.length} found. Tap one to open ${to ? 'or send ' : ''}it.${n < PLACES.length ? ' Each good day brings a new one.' : ''}`, egg:false, link:back(),
+      panel:`<div class="stack"><div class="album">${PLACES.map((p, i) => i < n ? `<button type="button" data-card="${i}" aria-label="${p[0]}">${scene(i, tripFor(i), true)}</button>` : '<button type="button" disabled aria-label="Not found yet">?</button>').join('')}</div>${posts.length ? `<b>Sent to me</b><div class="album">${posts.map((x, i) => `<button type="button" data-post="${i}" aria-label="${PLACES[x.place][0]} from ${esc(x.from)}">${scene(x.place, x, true)}</button>`).reverse().join('')}</div>` : ''}${notes.length ? `<b>My notes</b><ul class="rows">${notes.map(x => `<li><span><b>${esc(x.from)}:</b> ${esc(x.t)}</span></li>`).join('')}</ul>` : ''}</div>`};
   },
   card() {
     const [name, words] = PLACES[card], to = s.pair?.partner?.name;
@@ -512,10 +516,10 @@ const SCREENS = {
     if (s.pair?.partner) {
       const p = s.pair.partner, now = p.day === today(), m = now ? p.items : [], mine = worn(entry()?.m || []), twin = worn(m).some(k => mine.includes(k));
       return {title:`${p.name}'s egg`, sub:m.length ? `Today: ${m.map(k => NAMES[k].toLowerCase()).join(', ')}.${twin ? ' You two match!' : ''}` : 'Nothing yet today.', on:worn(m), date:today(), mini:true,
-        main:["Say I'm proud of you", () => send('hug')], link:back('more'), more:['Send a postcard', () => go('keep')], extra:['Disconnect', () => go('leave')],
-        panel:'<form class="stack" id="noteform"><textarea id="words" rows="2" maxlength="280" placeholder="Write a little note" aria-label="A little note"></textarea><button class="plain">Send note</button><p class="oops" id="oops" aria-live="polite"></p></form>'};
+        main:["Say I'm proud of you", () => send('hug')], link:back('more'), more:['Disconnect', () => go('leave')],
+        panel:`<form class="stack" id="noteform"><div id="pick" role="group" aria-label="Add a postcard"><button type="button" data-pick="-1" aria-pressed="true">Just a note</button>${PLACES.slice(0, trips().length + 1).map((p, i) => `<button type="button" data-pick="${i}" aria-pressed="false" aria-label="${p[0]} postcard">${scene(i, tripFor(i), true)}</button>`).join('')}</div><textarea id="words" rows="2" maxlength="280" placeholder="Write a little note" aria-label="A little note"></textarea><button class="plain" id="sendit">Send note</button><p class="oops" id="oops" aria-live="polite"></p></form>`};
     }
-    if (s.pair) return {title:s.pair.code.replace(/(.{4})/, '$1 '), sub:'Type this code on the other phone, under More fun, Our two eggs.', panel:'<p>It works once, for 24 hours. This screen changes when you are connected.</p>', link:back('more'), more:['Cancel code', leave]};
+    if (s.pair) return {title:s.pair.code.replace(/(.{4})/, '$1 '), sub:'Type this code on the other phone, under More fun, Our eggs and notes.', panel:'<p>It works once, for 24 hours. This screen changes when you are connected.</p>', link:back('more'), more:['Cancel code', leave]};
     return {title:'Two eggs, one team', sub:"You will see each other's outfit and what you each tapped today. You can send notes too.", egg:false, link:back('more'),
       panel:'<div class="stack"><label>Your first name<input id="myname" maxlength="20" autocomplete="given-name"></label><button class="big" type="button" data-pair="start">Get a code</button><label>Or type a code you were given<span class="ask"><input id="code" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="plain" type="button" data-pair="join">Connect</button></span></label><p class="oops" id="oops" aria-live="polite"></p></div>'};
   },
@@ -523,7 +527,7 @@ const SCREENS = {
 };
 function scene(i, trip, small) {
   const [, , sky, art] = PLACES[i];
-  return `<svg viewBox="0 0 320 200" ${small ? 'preserveAspectRatio="xMidYMid slice"' : ''} aria-hidden="true"><rect width="320" height="200" fill="${sky}"/>${art}<g transform="translate(18 88) scale(.36)">${eggArt(trip ? worn(trip.m) : [], trip ? trip.d : today()).replace(small ? /<g class="body">/ : '', small ? '<g>' : '')}</g></svg>`;
+  return `<svg viewBox="0 0 320 200" ${small ? 'preserveAspectRatio="xMidYMid slice"' : ''} aria-hidden="true"><rect width="320" height="200" fill="${sky}"/>${art}<g class="${trip && !worn(trip.m).length ? 'bare' : 'worn'}" transform="translate(18 88) scale(.36)">${eggArt(trip ? worn(trip.m) : [], trip ? trip.d : today()).replace(small ? /<g class="body">/ : '', small ? '<g>' : '')}</g></svg>`;
 }
 function draw() {
   seen = today();
@@ -569,7 +573,7 @@ function party() {
 }
 function poke() { const a = $('art'); a.classList.remove('poke'); void a.getBoundingClientRect(); a.classList.add('poke'); }
 
-function go(v) { view = v; said = ''; relief = false; panel = null; draw(); scrollTo(0, 0); if (v === 'ours') sync(); }
+function go(v) { view = v; said = ''; relief = false; attach = -1; panel = null; draw(); scrollTo(0, 0); if (v === 'ours') sync(); }
 function suggest() {
   const list = ideas();
   let i; do i = Math.floor(Math.random()*list.length); while (i === idea && list.length > 1);
@@ -610,12 +614,18 @@ $('panel').onclick = e => {
   else if (d.go) go(d.go);
   else if (d.card) { card = +d.card; go('card'); }
   else if (d.post) { post = s.posts[+d.post]; go('post'); }
+  else if (d.pick) {
+    attach = +d.pick;
+    for (const x of $('pick').children) x.setAttribute('aria-pressed', x === b);
+    $('sendit').textContent = attach < 0 ? 'Send note' : `Send with ${PLACES[attach][0]} postcard`;
+    $('oops').textContent = '';
+  }
   else if (d.pair) pair(d.pair);
   else if (d.drop) { s.meals.splice(+d.drop, 1); save(); draw(); }
 };
 $('panel').onsubmit = e => {
   e.preventDefault();
-  if (e.target.id === 'noteform') send('note');
+  if (e.target.id === 'noteform') { if (attach < 0) send('note'); else { card = attach; sendCard(); } }
   else if (e.target.id === 'cardform') sendCard();
   else {
     const m = $('meal').value.trim();
