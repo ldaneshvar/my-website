@@ -232,7 +232,10 @@
         }
       });
     }, {
-      threshold: 0.12,
+      // Fire as soon as any part is 40px into view. A ratio threshold
+      // (say 0.12) can never be met by an element taller than ~8 screens,
+      // like the modeling gallery on a phone, which then stays invisible.
+      threshold: 0,
       rootMargin: '0px 0px -40px 0px'
     });
     reveals.forEach(el => observer.observe(el));
