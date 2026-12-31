@@ -42,15 +42,34 @@
   --photo-r:     0.667;      /* the opener's own shape (2:3) */
   --photo-r-max: 0.75;       /* widest crop allowed on short screens */
   --cross:       3vw;        /* how far the surname runs onto the wall */
-  --band-h: 2.75rem;
   --name-k: 4.11;          /* width of "Daneshvar" in em at its cover weight (measured) */
+  --satin: url("/img/book/name-satin.webp");
+  --btn-hover: oklch(0.66 0.18 40);           /* flat orange every button fills with on hover */
+  --btn-hover-ink: oklch(0.06 0.004 60);   /* crimson satin, shown inside the name on hover */
 }
 
-/* Once the New York band has expired the cover no longer reserves room for it */
-.page-book:has(.cover__band[hidden]) { --band-h: 0px; }
+/* Black cover (the current look). The wall version above stays intact underneath:
+   remove data-cover="black" from <body> and restore the two wall preloads to bring it back. */
+.page-book[data-cover="black"] {
+  --wall:           oklch(0.06 0.004 60);
+  --field:          oklch(0.06 0.004 60);
+  --on-field:       oklch(0.95 0.008 85);
+  --on-field-muted: oklch(0.70 0.008 70);
+  --on-field-line:  oklch(0.36 0.006 60);
+}
+.page-book[data-cover="black"] .cover::before,
+.page-book[data-cover="black"] .cover::after { content: none; }
+.page-book[data-cover="black"] .cover__name { text-shadow: none; }
+@media (min-width: 900px) {
+  /* the name stops short of the photo instead of running onto it */
+  .page-book[data-cover="black"] { --cross: -3.5vw; }
+  .page-book[data-cover="black"] .cover__text { padding-inline-end: 3.5vw; }
+  /* the booking link sits over the light wall in the photo */
+  .page-book[data-cover="black"] .nav:not(.is-scrolled) .book-navlink { color: oklch(0.15 0.006 60); }
+}
 
 /* Wider screens: the nav goes see-through while it sits on the wall.
-   Phones keep the dark bar, which matches the band and keeps the wordmark off her hair. */
+   Phones keep the dark bar, which keeps the wordmark off her hair. */
 .page-book .nav { transition: background-color var(--dur-med) var(--ease-out-quart), border-color var(--dur-fast) var(--ease-out-quart); }
 @media (min-width: 900px) {
   .page-book .nav:not(.is-scrolled) { background: transparent; border-bottom-color: transparent; }
@@ -61,7 +80,7 @@
 .cover {
   position: relative;
   display: grid;
-  grid-template-areas: "photo" "text" "band";
+  grid-template-areas: "photo" "text";
   background: var(--wall);
   color: var(--on-field);
 }
@@ -84,9 +103,8 @@
 }
 
 /* Phones and tablets: photo up top (4:5, capped so the name shows on the first screen),
-   then the New York band, then the words */
+   then the words */
 @media (max-width: 899px) {
-  .cover { grid-template-areas: "photo" "band" "text"; }
   .cover__photo { height: min(125vw, 70svh); }
 }
 
@@ -112,6 +130,8 @@
 }
 
 .cover__kicker {
+  margin-block-start: clamp(var(--space-5), 1.6vw, var(--space-6));   /* sits under the name, like a caption */
+  text-wrap: balance;      /* phones: two even lines, city names kept whole */
   font-family: var(--font-body);
   font-size: var(--step--1);
   font-weight: 600;
@@ -121,7 +141,7 @@
 }
 
 .cover__name {
-  margin: var(--space-4) 0 0;
+  margin: 0;
   font-family: var(--font-display);
   font-size: calc((100vw - 2 * var(--gutter)) / var(--name-k));
   line-height: 0.82;
@@ -133,7 +153,42 @@
 }
 
 .cover__first,
-.cover__last { display: block; }
+.cover__last {
+  position: relative;
+  display: block;
+  width: fit-content;   /* hover reacts to the word itself, not the empty space beside it */
+  transition: color 0.6s var(--ease-out-quart);
+}
+
+/* Hover: each half of the name fills with crimson satin. A copy of the word sits exactly
+   on top, painted with the satin through its letters, and fades in as the cream fades out.
+   Its box reaches past the word (and pads back in) so italic overhangs keep the fabric. */
+.cover__first::after,
+.cover__last::after {
+  content: attr(data-text);
+  content: attr(data-text) / "";          /* screen readers skip the copy */
+  position: absolute;
+  inset: -0.2em -0.3em -0.2em -0.12em;
+  padding: 0.2em 0.3em 0.2em 0.12em;
+  background: var(--satin) 30% 35% / cover no-repeat;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  text-shadow: none;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.6s var(--ease-out-quart);
+}
+.cover__first::after { padding-inline-start: calc(0.12em + 0.04em); }   /* matches its own 0.04em indent */
+.cover__last::after { background-position: 70% 60%; }
+
+@media (hover: hover) {
+  .cover__first:hover,
+  .cover__last:hover { color: transparent; }
+  .cover__first:hover::after,
+  .cover__last:hover::after { opacity: 1; }
+}
 
 .cover__first {
   font-style: italic;
@@ -151,7 +206,7 @@
 }
 
 .cover__lede {
-  margin-block-start: clamp(var(--space-5), 1.8vw, var(--space-8));
+  margin-block-start: clamp(var(--space-4), 1.2vw, var(--space-5));
   max-width: 64ch;
   font-family: var(--font-body);
   font-size: clamp(1.05rem, 0.5vw + 0.9rem, 1.3rem);
@@ -201,72 +256,24 @@
   margin-block-start: clamp(var(--space-6), 2vw, var(--space-8));
 }
 
+/* The two buttons share the width of the line above the measurements, so they sit centred under it */
+.cover__actions { max-width: 34rem; }
+.cover__actions .book-btn { flex: 1 1 0; }
+
 .cover .book-btn { color: var(--on-field); border-color: var(--on-field-line); padding-inline: clamp(var(--space-4), 1.4vw, var(--space-6)); }
-.cover .book-btn:hover { border-color: var(--on-field); color: var(--on-field); }
+.cover .book-btn:hover { background: var(--btn-hover); border-color: var(--btn-hover); color: var(--btn-hover-ink); }
 .cover .book-btn--solid { background: var(--on-field); border-color: var(--on-field); color: var(--field); }
-.cover .book-btn--solid:hover { background: var(--on-field-muted); border-color: var(--on-field-muted); color: var(--field); }
-
-.cover__download {
-  margin-inline-start: var(--space-2);
-  font-family: var(--font-body);
-  font-size: var(--step--1);
-  color: var(--on-field);
-  text-decoration-color: var(--on-field-line);
-  text-underline-offset: 0.25em;
-}
-
-.cover__download:hover { text-decoration-color: var(--on-field); }
+.cover .book-btn--solid:hover { background: var(--btn-hover); border-color: var(--btn-hover); color: var(--btn-hover-ink); }
 
 @media (max-width: 479px) {
   .cover__actions { gap: var(--space-2); }
   .cover__actions .book-btn { flex: 1 1 0; padding-inline: var(--space-2); letter-spacing: 0.1em; white-space: nowrap; }
-  .cover__download { flex-basis: 100%; margin: var(--space-2) 0 0; }
-}
-
-/* New York band: one line of news, running along the foot of the cover */
-.cover__band {
-  grid-area: band;
-  position: relative;
-  z-index: 2;
-  height: var(--band-h);
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  background: var(--on-field);
-  color: var(--field);
-}
-
-.cover__where {
-  margin: 0;
-  padding-inline: var(--gutter);
-  display: flex;
-  align-items: center;
-  gap: var(--space-4);
-  font-family: var(--font-body);
-  font-size: var(--step--1);
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-@media (max-width: 479px) {
-  .cover__where { gap: var(--space-3); letter-spacing: 0.1em; }
-}
-/* Phones show the dates in the band, so the kicker leaves them out there */
-@media (max-width: 899px) {
-  .cover__kicker-ny { display: none; }
-}
-.cover__dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--accent);
 }
 
 /* Wider screens: words on the wall colour, photo full height on the right */
 @media (min-width: 900px) {
   .page-book {
-    --cover-h: max(calc(100svh - var(--nav-h) - var(--band-h)), 34rem);
+    --cover-h: max(calc(100svh - var(--nav-h)), 34rem);
     --row-h: calc(var(--cover-h) + var(--nav-h));   /* the photo row runs up under the nav */
     --pad-l: max(var(--gutter), calc((100vw - var(--book-max)) / 2 + var(--gutter)));
     /* The surname aims to cross var(--cross) onto the photo, but never grows taller than the cover allows */
@@ -276,26 +283,26 @@
   }
 
   .cover {
-    grid-template-areas: "text photo" "band band";
+    grid-template-areas: "text photo";
     grid-template-columns: minmax(0, 1fr) var(--photo-w);
-    grid-template-rows: minmax(var(--row-h), auto) auto;
+    grid-template-rows: minmax(var(--row-h), auto);
     margin-top: calc(-1 * var(--nav-h));   /* slides up under the see-through nav */
   }
 
   .cover__text { padding-inline: var(--pad-l) 0; margin-block-start: var(--nav-h); }
-  /* Wider screens: no band. The cover ends on the wall, and the New York dates
-     join the line above the name instead */
-  .page-book { --band-h: 0px; }
-  .cover__band { display: none; }
-
   /* Pin the photo's left edge so the wall tile can line up with it exactly */
   .cover__photo img { object-position: 0% 22%; }
 
   /* Tile scaled like the photo and phased so it ends right where the photo's wall begins */
   .cover::before {
     grid-area: 1 / 1 / 2 / -1;
-    background-position: right var(--photo-w) top 22%;
-    background-size: auto max(100%, calc(var(--photo-w) * 1.4995));
+    /* a little extra light on the far left, fading out well before the photo */
+    background-image:
+      linear-gradient(to right, rgb(250 252 251 / 0.44), rgb(250 252 251 / 0.3) 22%, rgb(250 252 251 / 0.13) 42%, rgb(250 252 251 / 0) 62%),
+      var(--wall-calm);
+    background-position: 0 0, right var(--photo-w) top 22%;
+    background-size: 100% 100%, auto max(100%, calc(var(--photo-w) * 1.4995));
+    background-repeat: no-repeat, repeat-x;
   }
 
   /* The full-grain wall, lined up with the soft one: it builds up over the last stretch
@@ -343,10 +350,11 @@
   .cover__stats > div:nth-child(9) { grid-column: 5; }
 }
 
-/* Short laptop screens: tighten the stack so the band stays on screen */
+/* Short laptop screens: tighten the stack so it all fits on the first screen */
 @media (min-width: 900px) and (max-height: 860px) {
   .cover__text { padding-block: var(--space-6) var(--space-8); }
-  .cover__lede { margin-block-start: var(--space-5); }
+  .cover__kicker { margin-block-start: var(--space-5); }
+  .cover__lede { margin-block-start: var(--space-4); }
   .cover__stats { margin-block-start: var(--space-5); gap: var(--space-3) var(--space-6); padding-block-start: var(--space-4); }
   .cover__actions { margin-block-start: var(--space-6); }
 }
@@ -367,7 +375,6 @@
   .cover__lede { animation: cover-fade 0.9s var(--ease-out-quart) 0.6s both; }
   .cover__stats { animation: cover-fade 0.9s var(--ease-out-quart) 0.7s both; }
   .cover__actions { animation: cover-fade 0.9s var(--ease-out-quart) 0.8s both; }
-  .cover__band { animation: cover-fade 0.9s var(--ease-out-quart) 1s both; }
 }
 
 @keyframes cover-appear { from { opacity: 0; } to { opacity: 1; } }
@@ -399,7 +406,7 @@
               border-color var(--dur-fast) var(--ease-out-quart);
 }
 
-.book-btn:hover { border-color: var(--ink); color: var(--ink); }
+.book-btn:hover { background: var(--btn-hover); border-color: var(--btn-hover); color: var(--btn-hover-ink); }
 
 .book-btn--solid {
   background: var(--ink);
@@ -408,9 +415,9 @@
 }
 
 .book-btn--solid:hover {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--bg);
+  background: var(--btn-hover);
+  border-color: var(--btn-hover);
+  color: var(--btn-hover-ink);
 }
 
 /* ---------- Portfolio ---------- */
