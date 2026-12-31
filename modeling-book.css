@@ -13,6 +13,8 @@
 
 /* Match the nav's width to the cover so the wordmark lines up with the name */
 .page-book .nav .container { max-width: var(--book-max); padding-inline: var(--gutter); }
+/* No wordmark here (the cover name is right below), so Booking holds the right edge on its own */
+.page-book .nav__inner { justify-content: flex-end; }
 
 .book-navlink {
   font-family: var(--font-body);
@@ -73,7 +75,6 @@
 .page-book .nav { transition: background-color var(--dur-med) var(--ease-out-quart), border-color var(--dur-fast) var(--ease-out-quart); }
 @media (min-width: 900px) {
   .page-book .nav:not(.is-scrolled) { background: transparent; border-bottom-color: transparent; }
-  .page-book .nav:not(.is-scrolled) .nav__wordmark,
   .page-book .nav:not(.is-scrolled) .book-navlink { color: var(--on-field); }
 }
 
@@ -130,6 +131,7 @@
 }
 
 .cover__kicker {
+  max-width: none;         /* the site-wide 65ch cap is too short for a letter-spaced caps line */
   margin-block-start: clamp(var(--space-5), 1.6vw, var(--space-6));   /* sits under the name, like a caption */
   text-wrap: balance;      /* phones: two even lines, city names kept whole */
   font-family: var(--font-body);
@@ -206,12 +208,20 @@
 }
 
 .cover__lede {
+  text-wrap: balance;      /* if the list wraps, two even lines */
   margin-block-start: clamp(var(--space-4), 1.2vw, var(--space-5));
   max-width: 64ch;
   font-family: var(--font-body);
   font-size: clamp(1.05rem, 0.5vw + 0.9rem, 1.3rem);
   line-height: 1.5;
   color: var(--on-field);
+}
+
+/* When the column is too narrow for the location line, "Available worldwide" drops to its own line */
+.cover__text { container-type: inline-size; }
+@container (max-width: 44rem) {
+  .cover__kicker-sep { display: none; }
+  .cover__kicker-end { display: block; }
 }
 
 .cover__stats {
